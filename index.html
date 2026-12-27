@@ -459,9 +459,6 @@ padding: 22px;
 box-shadow: var(--shadow);
 }
 
-.test-pass { color: var(--ok); font-weight: 700; }
-.test-fail { color: var(--bad); font-weight: 700; }
-
 .field { margin-bottom: 12px; }
 .field label {
 display: block;
@@ -707,7 +704,6 @@ z-index: 60;
 </div>
 </div>
 
-<div class="grid-2">
 <div class="card">
 <h3 style="margin:0 0 6px;">Резервное копирование и сброс</h3>
 <p class="hint">Хранится локально в браузере. Перед восстановлением покажем сводку файла.</p>
@@ -716,18 +712,6 @@ z-index: 60;
 <button id="importJsonBtn" class="btn" type="button">Импорт JSON</button>
 <input id="importFileInput" type="file" accept="application/json" style="display:none;" />
 <button id="resetDbBtn" class="btn btn-bad" type="button">Сбросить данные</button>
-</div>
-</div>
-
-<div class="card">
-<div class="row-between">
-<div>
-<h3 style="margin:0;">Автотесты</h3>
-<p class="hint">Проверка ключевых правил без изменения рабочих данных.</p>
-</div>
-<button id="runTestsBtn" class="btn" type="button">Запустить тесты</button>
-</div>
-<div id="testResults" style="margin-top:12px;"></div>
 </div>
 </div>
 
@@ -884,8 +868,8 @@ let state = createSeedState();
 let currentTrainDeckId = null;
 let currentCardIndex = 0;
 let isFlipped = false;
-let trainMode = "flip"; // "flip" | "quiz"
-let trainQuizState = null; // { cardId, options, answered, isCorrect, selected }
+let trainMode = "flip";
+let trainQuizState = null;
 
 let examSession = null;
 let lastExamMistakes = [];
@@ -1492,13 +1476,10 @@ assert("Экзамен «Все темы» формирует вопросы", e
 const seedCheck = createSeedState();
 assert("Сброс создаёт чистую структуру с сериями 0", seedCheck.decks[0].cards[0].streak === 0);
 
-$("testResults").innerHTML = results
-.map(
-(r) =>
-`<div class="list-item"><span>${escapeHtml(r.name)}</span><span class="${r.pass ? "test-pass" : "test-fail"}">${r.pass ? "PASS" : "FAIL"}</span></div>`
-)
-.join("");
+console.table(results);
+return results;
 }
+window.runFlashLabTests = runSelfTests;
 
 function renderAll() {
 syncDeckSelects();
@@ -1646,8 +1627,6 @@ saveState();
 renderAll();
 showToast("Данные сброшены к исходным");
 });
-
-$("runTestsBtn").addEventListener("click", runSelfTests);
 }
 
 function init() {
@@ -1657,7 +1636,6 @@ applyTheme(savedTheme);
 state = loadState();
 bindEvents();
 renderAll();
-runSelfTests();
 }
 
 init();
