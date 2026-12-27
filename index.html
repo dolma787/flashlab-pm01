@@ -1,1307 +1,1384 @@
 <!DOCTYPE html>
-<html lang="ru" class="light">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FlashLab ПМ.01 — Оффлайн-тренажёр карточек и тестов</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Шрифт Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#4f46e5',
-              600: '#4338ca',
-              700: '#3730a3',
-              900: '#1e1b4b',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* Плавный 3D-переворот флеш-карточки */
-    .perspective { perspective: 1200px; }
-    .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-    }
-    .flip-card.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
-    .flip-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
-    .flip-back {
-      transform: rotateY(180deg);
-    }
-    /* Мягкий скролл и защита от горизонтального переполнения */
-    html, body { overflow-x: hidden; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlashLab — Офлайн-тренажёр</title>
+<style>
+:root {
+--bg: #f6f7f9;
+--surface: #ffffff;
+--surface-2: #eef1f5;
+--text: #161b22;
+--muted: #5b6575;
+--border: #dce2ea;
+--accent: #2563eb;
+--accent-soft: rgba(37, 99, 235, 0.1);
+--ok: #15803d;
+--ok-soft: rgba(21, 128, 61, 0.12);
+--warn: #b45309;
+--warn-soft: rgba(180, 83, 9, 0.12);
+--bad: #b91c1c;
+--bad-soft: rgba(185, 28, 28, 0.12);
+--radius: 14px;
+--shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] {
+--bg: #0f131a;
+--surface: #171d28;
+--surface-2: #1f2735;
+--text: #e8edf5;
+--muted: #98a4b8;
+--border: #2b3546;
+--accent: #60a5fa;
+--accent-soft: rgba(96, 165, 250, 0.14);
+--ok: #4ade80;
+--ok-soft: rgba(74, 222, 128, 0.14);
+--warn: #fbbf24;
+--warn-soft: rgba(251, 191, 36, 0.14);
+--bad: #f87171;
+--bad-soft: rgba(248, 113, 113, 0.14);
+--shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+* { box-sizing: border-box; }
+
+body {
+margin: 0;
+font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+background: var(--bg);
+color: var(--text);
+line-height: 1.5;
+}
+
+.app {
+max-width: 980px;
+margin: 0 auto;
+padding: 20px 16px 56px;
+}
+
+header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 18px;
+}
+
+.brand {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.logo {
+width: 42px;
+height: 42px;
+border-radius: 12px;
+background: var(--accent);
+color: #fff;
+display: grid;
+place-items: center;
+font-weight: 700;
+letter-spacing: 0.02em;
+flex-shrink: 0;
+}
+
+.brand h1 {
+margin: 0;
+font-size: 1.15rem;
+line-height: 1.2;
+}
+
+.brand p {
+margin: 2px 0 0;
+font-size: 0.85rem;
+color: var(--muted);
+}
+
+.tabs {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 6px;
+margin-bottom: 18px;
+box-shadow: var(--shadow);
+}
+
+.tab-btn {
+border: 0;
+background: transparent;
+color: var(--muted);
+padding: 9px 14px;
+border-radius: 10px;
+font-size: 0.92rem;
+font-weight: 600;
+cursor: pointer;
+transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab-btn:hover {
+color: var(--text);
+background: var(--surface-2);
+}
+
+.tab-btn.active {
+background: var(--accent);
+color: #fff;
+}
+
+.panel {
+display: none;
+}
+
+.panel.active {
+display: block;
+}
+
+.card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 18px;
+box-shadow: var(--shadow);
+margin-bottom: 14px;
+}
+
+.hint {
+margin: 6px 0 0;
+font-size: 0.9rem;
+color: var(--muted);
+}
+
+.grid-2 {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 14px;
+}
+
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+gap: 12px;
+margin-bottom: 14px;
+}
+
+.stat {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 14px;
+}
+
+.stat .label {
+font-size: 0.82rem;
+color: var(--muted);
+}
+
+.stat .value {
+font-size: 1.5rem;
+font-weight: 700;
+margin-top: 4px;
+}
+
+.row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 10px;
+}
+
+.row-between {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+}
+
+button, select, input, textarea {
+font: inherit;
+color: var(--text);
+}
+
+select, input, textarea {
+width: 100%;
+background: var(--surface-2);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 10px 12px;
+}
+
+textarea {
+min-height: 84px;
+resize: vertical;
+}
+
+.btn {
+border: 1px solid var(--border);
+background: var(--surface-2);
+color: var(--text);
+padding: 9px 14px;
+border-radius: 10px;
+font-weight: 600;
+cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+filter: brightness(0.97);
+}
+
+.btn:disabled {
+opacity: 0.45;
+cursor: not-allowed;
+}
+
+.btn-primary {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+}
+
+.btn-ok {
+background: var(--ok-soft);
+border-color: var(--ok);
+color: var(--ok);
+}
+
+.btn-warn {
+background: var(--warn-soft);
+border-color: var(--warn);
+color: var(--warn);
+}
+
+.btn-bad {
+background: var(--bad-soft);
+border-color: var(--bad);
+color: var(--bad);
+}
+
+.badge {
+display: inline-block;
+padding: 3px 9px;
+border-radius: 999px;
+font-size: 0.78rem;
+font-weight: 600;
+background: var(--accent-soft);
+color: var(--accent);
+}
+
+.badge.ok {
+background: var(--ok-soft);
+color: var(--ok);
+}
+
+.badge.bad {
+background: var(--bad-soft);
+color: var(--bad);
+}
+
+.flashcard {
+min-height: 210px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+text-align: center;
+padding: 28px 20px;
+border-radius: var(--radius);
+border: 1px solid var(--border);
+background: var(--surface-2);
+cursor: pointer;
+margin: 14px 0;
+}
+
+.flashcard .term {
+font-size: 1.45rem;
+font-weight: 700;
+max-width: 640px;
+}
+
+.flashcard .sub {
+margin-top: 10px;
+font-size: 0.9rem;
+color: var(--muted);
+}
+
+.options {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 10px;
+margin-top: 14px;
+}
+
+.option-btn {
+text-align: left;
+padding: 13px 14px;
+border-radius: 12px;
+border: 1px solid var(--border);
+background: var(--surface-2);
+cursor: pointer;
+font-weight: 500;
+}
+
+.option-btn.correct {
+border-color: var(--ok);
+background: var(--ok-soft);
+color: var(--ok);
+font-weight: 700;
+}
+
+.option-btn.wrong {
+border-color: var(--bad);
+background: var(--bad-soft);
+color: var(--bad);
+font-weight: 700;
+}
+
+.list-item {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 12px 0;
+border-bottom: 1px solid var(--border);
+}
+
+.list-item:last-child {
+border-bottom: 0;
+}
+
+.mistake-card {
+padding: 12px 14px;
+border-radius: 12px;
+border: 1px solid var(--border);
+background: var(--surface-2);
+margin-bottom: 10px;
+}
+
+.mistake-card .wrong-ans {
+color: var(--bad);
+font-size: 0.9rem;
+margin-top: 4px;
+}
+
+.mistake-card .right-ans {
+color: var(--ok);
+font-size: 0.9rem;
+margin-top: 2px;
+font-weight: 600;
+}
+
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.55);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 16px;
+z-index: 50;
+}
+
+.modal-backdrop.open {
+display: flex;
+}
+
+.modal {
+width: 100%;
+max-width: 460px;
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 20px;
+box-shadow: var(--shadow);
+}
+
+.test-pass {
+color: var(--ok);
+font-weight: 700;
+}
+
+.test-fail {
+color: var(--bad);
+font-weight: 700;
+}
+
+.field {
+margin-bottom: 12px;
+}
+
+.field label {
+display: block;
+font-size: 0.85rem;
+font-weight: 600;
+margin-bottom: 5px;
+}
+
+.toast {
+position: fixed;
+right: 16px;
+bottom: 16px;
+background: var(--text);
+color: var(--bg);
+padding: 10px 14px;
+border-radius: 10px;
+font-size: 0.9rem;
+opacity: 0;
+transform: translateY(8px);
+transition: opacity 0.2s ease, transform 0.2s ease;
+pointer-events: none;
+z-index: 60;
+}
+
+.toast.show {
+opacity: 1;
+transform: translateY(0);
+}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
-
-  <!-- =========================================================
-       ШАПКА (Десктопная навигация + логотип + переключатель темы)
-       ========================================================= -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Логотип -->
-      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('decks')">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-brand-600 text-white flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
-          </svg>
-        </div>
-        <div>
-          <div class="font-bold text-base sm:text-lg leading-tight tracking-tight">FlashLab <span class="text-brand-600 dark:text-brand-500">ПМ.01</span></div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Оффлайн-тренажёр · 09.02.07</div>
-        </div>
-      </div>
-
-      <!-- Навигация для планшетов и десктопа -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
-        <button data-nav="decks" onclick="app.navigate('decks')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Наборы</button>
-        <button data-nav="study" onclick="app.navigate('study')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Тренировка</button>
-        <button data-nav="editor" onclick="app.navigate('editor')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Редактор</button>
-        <button data-nav="stats" onclick="app.navigate('stats')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Статистика и БД</button>
-      </nav>
-
-      <!-- Правые действия -->
-      <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Оффлайн
-        </span>
-        <button onclick="app.toggleTheme()" aria-label="Переключить тему" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-          <!-- Иконка луны (для светлой темы) -->
-          <svg id="icon-moon" class="w-5 h-5 text-slate-700 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
-          </svg>
-          <!-- Иконка солнца (для тёмной темы) -->
-          <svg id="icon-sun" class="w-5 h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- =========================================================
-       ОСНОВНОЙ КОНТЕНТ (Динамические разделы)
-       ========================================================= -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-10">
-
-    <!-- 1. РАЗДЕЛ: НАБОРЫ (DECKS) -->
-    <section id="view-decks" class="space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Мои наборы</h1>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
-            Адаптивное повторение для подготовки по ПМ.01. Сначала идут карточки с наибольшим числом ошибок.
-          </p>
-        </div>
-        <button onclick="app.openDeckModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-          Новый набор
-        </button>
-      </div>
-
-      <!-- Краткие KPI-метрики -->
-      <div id="decks-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-
-      <!-- Сетка карточек наборов -->
-      <div id="decks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
-    </section>
-
-    <!-- 2. РАЗДЕЛ: ТРЕНИРОВКА (STUDY / QUIZ) -->
-    <section id="view-study" class="hidden space-y-6">
-      <!-- Верхняя панель выбора набора и режима -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center gap-3 min-w-0">
-          <button onclick="app.navigate('decks')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" title="К наборам">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
-          </button>
-          <div class="min-w-0">
-            <label for="study-deck-select" class="sr-only">Выбор набора</label>
-            <select id="study-deck-select" onchange="app.selectStudyDeck(this.value)" class="w-full sm:w-auto font-bold text-base sm:text-lg bg-transparent focus:outline-none cursor-pointer truncate"></select>
-            <div id="study-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Адаптивный порядок по ошибкам</div>
-          </div>
-        </div>
-        <!-- Переключатель режима -->
-        <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
-          <button id="mode-flash-btn" onclick="app.setStudyMode('flash')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Флеш-карточки</button>
-          <button id="mode-quiz-btn" onclick="app.setStudyMode('quiz')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">Тест (4 варианта)</button>
-        </div>
-      </div>
-
-      <!-- Рабочая зона тренировки -->
-      <div id="study-workspace" class="max-w-2xl mx-auto space-y-5"></div>
-    </section>
-
-    <!-- 3. РАЗДЕЛ: РЕДАКТОР (EDITOR) -->
-    <section id="view-editor" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Редактор наборов</h1>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Управление карточками, вопросами, ответами и тегами в локальной БД.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="app.openCardModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-            Добавить карточку
-          </button>
-          <button onclick="app.confirmDeleteDeck()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-sm font-semibold transition-all">
-            Удалить набор
-          </button>
-        </div>
-      </div>
-
-      <!-- Фильтры -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Набор</label>
-          <select id="editor-deck-select" onchange="app.selectEditorDeck(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Поиск по тексту</label>
-          <input id="editor-search" type="text" oninput="app.renderEditor()" placeholder="Вопрос или ответ..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Фильтр по тегу</label>
-          <select id="editor-tag-filter" onchange="app.renderEditor()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="">Все теги</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Список карточек -->
-      <div id="editor-cards-list" class="space-y-3"></div>
-    </section>
-
-    <!-- 4. РАЗДЕЛ: СТАТИСТИКА И БАЗА ДАННЫХ (STATS & BACKUP) -->
-    <section id="view-stats" class="hidden space-y-6">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Статистика и База данных</h1>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Аналитика обучения, резервное копирование/восстановление (ПК 1.5, ПК 1.6) и самотестирование модулей (ПК 1.3, ПК 1.4).
-        </p>
-      </div>
-
-      <!-- KPI-карточки статистики -->
-      <div id="stats-kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-
-      <!-- Диаграмма + Сложные карточки -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h2 class="text-lg font-bold mb-4">Распределение ответов</h2>
-          <div id="stats-chart-container" class="flex flex-col sm:flex-row items-center justify-center gap-6"></div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h2 class="text-lg font-bold mb-4">Сложные карточки (топ по ошибкам)</h2>
-          <div id="stats-hard-cards" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-
-      <!-- Модуль резервного копирования и восстановления -->
-      <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-bold">Резервное копирование и восстановление БД</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Экспорт и импорт структуры <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">decks / cards / attempts / meta</code> в формате JSON с валидацией.</p>
-          </div>
-          <span id="db-meta-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <button onclick="app.exportBackup()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-            Экспорт БД (JSON)
-          </button>
-          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold cursor-pointer transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-            Импорт БД (JSON)
-            <input type="file" accept=".json,application/json" onchange="app.importBackup(event)" class="hidden" />
-          </label>
-          <button onclick="app.confirmResetDemo()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-semibold transition-all">
-            Сбросить к демо-данным
-          </button>
-        </div>
-      </div>
-
-      <!-- Блок диагностики / Самотестирование модулей (Unit-тесты) -->
-      <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold">Диагностика / Самотестирование модулей</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Автоматическая проверка ключевых функций (сортировка ошибок, валидация бэкапа, расчёт статистики) — ПК 1.3 и ПК 1.4.</p>
-          </div>
-          <button onclick="app.runUnitTests()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-all shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>
-            Запустить Unit-тесты
-          </button>
-        </div>
-        <div id="unit-test-results" class="text-sm text-slate-500 dark:text-slate-400">
-          Нажмите «Запустить Unit-тесты», чтобы проверить модули приложения.
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- =========================================================
-       НИЖНЯЯ НАВИГАЦИЯ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ
-       ========================================================= -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 grid grid-cols-4 gap-1">
-    <button data-nav="decks" onclick="app.navigate('decks')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-medium">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
-      Наборы
-    </button>
-    <button data-nav="study" onclick="app.navigate('study')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-medium">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/></svg>
-      Тренировка
-    </button>
-    <button data-nav="editor" onclick="app.navigate('editor')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-medium">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-      Редактор
-    </button>
-    <button data-nav="stats" onclick="app.navigate('stats')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-medium">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-      БД / Стат
-    </button>
-  </nav>
-
-  <!-- =========================================================
-       МОДАЛЬНЫЕ ОКНА (Без alert/confirm!)
-       ========================================================= -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modal-content" class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4"></div>
-  </div>
-
-  <!-- Toast-уведомление -->
-  <div id="toast" class="fixed top-20 right-4 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all"></div>
-
-  <script>
-    /**
-     * =========================================================================
-     * FlashLab ПМ.01 — Модульная архитектура оффлайн-тренажёра (09.02.07)
-     * Схема localStorage: { meta, decks[], cards[], attempts[] }
-     * =========================================================================
-     */
-    const STORAGE_KEY = 'flashlab_pm01_db_v1';
-    const THEME_KEY = 'flashlab_pm01_theme';
-
-    /** Генератор уникальных идентификаторов */
-    function uid(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    /** Безопасное экранирование HTML для защиты от XSS */
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    /** Демонстрационная база данных (2 набора по 8 карточек) */
-    function createDemoDatabase() {
-      const d1 = 'deck_sql';
-      const d2 = 'deck_pm01';
-      return {
-        meta: {
-          version: '1.0.0',
-          schema: 'flashlab-pm01',
-          updatedAt: new Date().toISOString(),
-        },
-        decks: [
-          {
-            id: d1,
-            title: 'Основы БД и SQL',
-            description: 'Нормализация, ключи, JOIN, транзакции ACID, индексы, бэкапы и защита от инъекций.',
-            createdAt: new Date().toISOString(),
-          },
-          {
-            id: d2,
-            title: 'ПМ.01: Алгоритмы и ООП',
-            description: 'Принципы ООП, сложность алгоритмов, тестирование, рефакторинг, Git и архитектура MVC.',
-            createdAt: new Date().toISOString(),
-          },
-        ],
-        cards: [
-          // Набор 1: Основы БД и SQL
-          { id: 'c_sql_1', deckId: d1, tag: 'Нормализация', question: 'В чём главное требование 1NF, 2NF и 3NF?', answer: '1NF — атомарность значений в ячейках; 2NF — отсутствие частичной зависимости от составного ключа; 3NF — отсутствие транзитивных зависимостей неключевых атрибутов.' },
-          { id: 'c_sql_2', deckId: d1, tag: 'Ключи', question: 'Чем отличается PRIMARY KEY от FOREIGN KEY?', answer: 'PRIMARY KEY уникально идентифицирует запись в текущей таблице (NOT NULL + UNIQUE). FOREIGN KEY ссылается на ключ другой таблицы для обеспечения ссылочной целостности.' },
-          { id: 'c_sql_3', deckId: d1, tag: 'SQL-запросы', question: 'В чём разница между INNER JOIN и LEFT JOIN?', answer: 'INNER JOIN возвращает только совпавшие строки из обеих таблиц. LEFT JOIN возвращает все строки из левой таблицы и NULL там, где в правой совпадений нет.' },
-          { id: 'c_sql_4', deckId: d1, tag: 'Транзакции', question: 'Расшифруйте свойства транзакций ACID.', answer: 'Atomicity (Атомарность — всё или ничего), Consistency (Согласованность), Isolation (Изолированность параллельных транзакций), Durability (Долговечность сохранённых данных).' },
-          { id: 'c_sql_5', deckId: d1, tag: 'Оптимизация', question: 'Зачем нужны индексы в БД и каков их минус?', answer: 'Индексы (обычно B-Tree) ускоряют поиск и SELECT-запросы по WHERE/JOIN, но замедляют INSERT/UPDATE/DELETE и занимают дополнительное место на диске.' },
-          { id: 'c_sql_6', deckId: d1, tag: 'Надёжность', question: 'Какие основные виды резервного копирования БД существуют?', answer: 'Полное (Full), дифференциальное (изменения с последнего полного) и инкрементное (изменения с последнего любого бэкапа).' },
-          { id: 'c_sql_7', deckId: d1, tag: 'SQL-запросы', question: 'Чем WHERE отличается от HAVING при использовании GROUP BY?', answer: 'WHERE фильтрует исходные строки ДО группировки, а HAVING фильтрует уже сгруппированные данные и может использовать агрегатные функции (COUNT, SUM, AVG).' },
-          { id: 'c_sql_8', deckId: d1, tag: 'Безопасность', question: 'Как защитить приложение от SQL-инъекций?', answer: 'Использовать параметризованные запросы (Prepared Statements), ORM, принцип минимальных привилегий пользователя БД и валидацию входных данных.' },
-
-          // Набор 2: ПМ.01: Алгоритмы и ООП
-          { id: 'c_pm_1', deckId: d2, tag: 'ООП', question: 'Что такое инкапсуляция в ООП?', answer: 'Сокрытие внутреннего состояния объекта и предоставление доступа к нему только через публичные методы/интерфейс для защиты целостности данных.' },
-          { id: 'c_pm_2', deckId: d2, tag: 'ООП', question: 'В чём суть наследования?', answer: 'Механизм, позволяющий классу-потомку перенимать поля и методы базового класса, расширять или переопределять их для повторного использования кода.' },
-          { id: 'c_pm_3', deckId: d2, tag: 'ООП', question: 'Что означает полиморфизм?', answer: 'Способность разных классов обрабатывать одно и то же сообщение (вызов метода) по-разному через общий интерфейс или переопределение методов.' },
-          { id: 'c_pm_4', deckId: d2, tag: 'Алгоритмы', question: 'Какие известные алгоритмы сортировки имеют сложность O(n log n)?', answer: 'Сортировка слиянием (Merge Sort), пирамидальная сортировка (Heap Sort) и в среднем случае быстрая сортировка (Quick Sort).' },
-          { id: 'c_pm_5', deckId: d2, tag: 'Тестирование', question: 'Что такое модульное (Unit) тестирование?', answer: 'Автоматизированная проверка отдельных небольших модулей/функций кода в изоляции от остальной системы для быстрого поиска дефектов (ПК 1.4).' },
-          { id: 'c_pm_6', deckId: d2, tag: 'Рефакторинг', question: 'Чем рефакторинг отличается от добавления новой функции?', answer: 'Рефакторинг улучшает внутреннюю структуру, читаемость и поддерживаемость кода БЕЗ изменения его внешнего поведения (ПК 1.5).' },
-          { id: 'c_pm_7', deckId: d2, tag: 'Git', question: 'Зачем использовать ветвление (branching) в Git?', answer: 'Чтобы изолировать разработку новых фич и исправлений багов от стабильной основной ветки (main), упрощая ревью, откат и командную работу.' },
-          { id: 'c_pm_8', deckId: d2, tag: 'Архитектура', question: 'Опишите роли компонентов в паттерне MVC.', answer: 'Model — данные и бизнес-логика; View — отображение интерфейса; Controller — обработка действий пользователя и связь Model с View.' },
-        ],
-        attempts: [],
-      };
-    }
-
-    /**
-     * =========================================================================
-     * ЧИСТЫЕ БИЗНЕС-ФУНКЦИИ (покрыты встроенными Unit-тестами)
-     * =========================================================================
-     */
-
-    /** Подсчёт статистики по конкретной карточке */
-    function getCardStats(cardId, attempts) {
-      let correct = 0;
-      let wrong = 0;
-      for (const a of attempts) {
-        if (a.cardId === cardId) {
-          if (a.isCorrect) correct++;
-          else wrong++;
-        }
-      }
-      const total = correct + wrong;
-      const accuracy = total === 0 ? null : Math.round((correct / total) * 100);
-      return { correct, wrong, total, accuracy };
-    }
-
-    /** Адаптивная сортировка: сначала карточки с наибольшим числом ошибок */
-    function sortCardsByErrors(cards, attempts) {
-      return [...cards].sort((a, b) => {
-        const sa = getCardStats(a.id, attempts);
-        const sb = getCardStats(b.id, attempts);
-        if (sb.wrong !== sa.wrong) return sb.wrong - sa.wrong;
-        // При равных ошибках сначала неизученные карточки
-        if (sa.total === 0 && sb.total > 0) return -1;
-        if (sb.total === 0 && sa.total > 0) return 1;
-        return 0;
-      });
-    }
-
-    /** Расчёт общей статистики по массиву попыток и карточек */
-    function computeOverallStats(cards, attempts) {
-      const totalAttempts = attempts.length;
-      const correctAttempts = attempts.filter(a => a.isCorrect).length;
-      const wrongAttempts = totalAttempts - correctAttempts;
-      const accuracy = totalAttempts === 0 ? 0 : Math.round((correctAttempts / totalAttempts) * 100);
-      const studiedIds = new Set(attempts.map(a => a.cardId).filter(id => cards.some(c => c.id === id)));
-      return {
-        totalCards: cards.length,
-        studiedCards: studiedIds.size,
-        totalAttempts,
-        correctAttempts,
-        wrongAttempts,
-        accuracy,
-      };
-    }
-
-    /** Валидация структуры JSON-бэкапа перед импортом */
-    function validateBackupSchema(data) {
-      if (!data || typeof data !== 'object') {
-        return { valid: false, error: 'Корневой элемент JSON должен быть объектом.' };
-      }
-      if (!Array.isArray(data.decks) || !Array.isArray(data.cards) || !Array.isArray(data.attempts)) {
-        return { valid: false, error: 'Отсутствуют обязательные массивы decks, cards или attempts.' };
-      }
-      for (const d of data.decks) {
-        if (!d.id || typeof d.title !== 'string') {
-          return { valid: false, error: 'Некорректный формат записи в decks (нужны id и title).' };
-        }
-      }
-      for (const c of data.cards) {
-        if (!c.id || !c.deckId || typeof c.question !== 'string' || typeof c.answer !== 'string') {
-          return { valid: false, error: 'Некорректный формат записи в cards (нужны id, deckId, question, answer).' };
-        }
-      }
-      for (const a of data.attempts) {
-        if (!a.cardId || typeof a.isCorrect !== 'boolean') {
-          return { valid: false, error: 'Некорректный формат записи в attempts (нужны cardId и boolean isCorrect).' };
-        }
-      }
-      return { valid: true, error: null };
-    }
-
-    /**
-     * =========================================================================
-     * ОСНОВНОЙ КОНТРОЛЛЕР ПРИЛОЖЕНИЯ
-     * =========================================================================
-     */
-    const app = {
-      db: null,
-      currentView: 'decks',
-      selectedDeckId: null,
-      studyMode: 'flash', // 'flash' | 'quiz'
-      session: null,
-
-      init() {
-        this.loadTheme();
-        this.loadDatabase();
-        this.selectedDeckId = this.db.decks[0]?.id || null;
-        this.bindKeyboard();
-        this.navigate('decks');
-      },
-
-      /* --- Тема (светлая / тёмная) --- */
-      loadTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
-        if (saved === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      },
-      toggleTheme() {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      },
-
-      /* --- Хранилище localStorage --- */
-      loadDatabase() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (validateBackupSchema(parsed).valid) {
-              this.db = parsed;
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('Ошибка чтения БД:', err);
-        }
-        this.db = createDemoDatabase();
-        this.saveDatabase();
-      },
-      saveDatabase() {
-        this.db.meta.updatedAt = new Date().toISOString();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
-      },
-
-      /* --- Горячие клавиши (Пробел для переворота карточки) --- */
-      bindKeyboard() {
-        window.addEventListener('keydown', (e) => {
-          if (this.currentView !== 'study' || !this.session || this.session.finished) return;
-          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-          if (e.code === 'Space' && this.studyMode === 'flash') {
-            e.preventDefault();
-            this.flipCurrentCard();
-          }
-        });
-      },
-
-      /* --- Уведомления (Toast) --- */
-      toast(message, type = 'success') {
-        const el = document.getElementById('toast');
-        el.textContent = message;
-        el.className = `fixed top-20 right-4 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all ${
-          type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800 dark:bg-brand-600' : 'bg-emerald-600'
-        }`;
-        clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
-      },
-
-      /* --- Модальное окно --- */
-      openModal(html) {
-        document.getElementById('modal-content').innerHTML = html;
-        document.getElementById('modal-overlay').classList.remove('hidden');
-      },
-      closeModal() {
-        document.getElementById('modal-overlay').classList.add('hidden');
-      },
-
-      /* --- Навигация между разделами --- */
-      navigate(view) {
-        this.currentView = view;
-        ['decks', 'study', 'editor', 'stats'].forEach(v => {
-          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
-        });
-        // Подсветка активной кнопки (десктоп и мобильные)
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          const active = btn.dataset.nav === view;
-          btn.className = `nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-            active
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`;
-        });
-        document.querySelectorAll('.mob-nav-btn').forEach(btn => {
-          const active = btn.dataset.nav === view;
-          btn.className = `mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${
-            active
-              ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/20'
-              : 'text-slate-500 dark:text-slate-400'
-          }`;
-        });
-
-        if (view === 'decks') this.renderDecks();
-        if (view === 'study') this.initStudyView();
-        if (view === 'editor') this.initEditorView();
-        if (view === 'stats') this.renderStats();
-      },
-
-      /* =====================================================================
-         1. РАЗДЕЛ: НАБОРЫ (DECKS)
-         ===================================================================== */
-      renderDecks() {
-        const overall = computeOverallStats(this.db.cards, this.db.attempts);
-        document.getElementById('decks-summary').innerHTML = `
-          ${this.kpiCard('Наборов', this.db.decks.length, 'В локальной БД')}
-          ${this.kpiCard('Карточек', overall.totalCards, `Изучено: ${overall.studiedCards}`)}
-          ${this.kpiCard('Точность', `${overall.accuracy}%`, `Ответов: ${overall.totalAttempts}`)}
-          ${this.kpiCard('Ошибок', overall.wrongAttempts, 'На повторение', 'text-rose-600 dark:text-rose-400')}
-        `;
-
-        const grid = document.getElementById('decks-grid');
-        if (this.db.decks.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">Наборов пока нет. Нажмите «Новый набор», чтобы создать первый.</div>`;
-          return;
-        }
-
-        grid.innerHTML = this.db.decks.map(deck => {
-          const cards = this.db.cards.filter(c => c.deckId === deck.id);
-          const cardIds = new Set(cards.map(c => c.id));
-          const attempts = this.db.attempts.filter(a => cardIds.has(a.cardId));
-          const stats = computeOverallStats(cards, attempts);
-          const progress = cards.length ? Math.round((stats.studiedCards / cards.length) * 100) : 0;
-
-          return `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
-              <div class="space-y-2.5">
-                <div class="flex items-start justify-between gap-3">
-                  <h2 class="text-lg sm:text-xl font-bold leading-snug">${escapeHtml(deck.title)}</h2>
-                  <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${cards.length} карт.</span>
-                </div>
-                <p class="text-sm text-slate-600 dark:text-slate-400">${escapeHtml(deck.description || 'Без описания')}</p>
-                <div class="pt-2 space-y-1.5">
-                  <div class="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-                    <span>Освоено: ${progress}%</span>
-                    <span>Точность: ${stats.totalAttempts ? stats.accuracy + '%' : '—'}</span>
-                  </div>
-                  <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width:${progress}%"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <button onclick="app.startDeckStudy('${deck.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-sm font-semibold transition-all">
-                  Учить
-                </button>
-                <button onclick="app.openDeckEditor('${deck.id}')" class="py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition-all">
-                  Редактировать
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      },
-
-      kpiCard(label, value, sub, valueClass = '') {
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(label)}</div>
-            <div class="text-2xl font-extrabold mt-1 ${valueClass}">${escapeHtml(value)}</div>
-            <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">${escapeHtml(sub)}</div>
-          </div>
-        `;
-      },
-
-      openDeckModal() {
-        this.openModal(`
-          <h3 class="text-lg font-bold">Новый набор карточек</h3>
-          <form onsubmit="app.createDeck(event)" class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Название</label>
-              <input id="new-deck-title" required maxlength="80" placeholder="Например: Сети и протоколы" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Описание</label>
-              <textarea id="new-deck-desc" rows="2" maxlength="200" placeholder="Кратко о теме набора..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-brand-600 text-white text-sm font-semibold">Создать</button>
-            </div>
-          </form>
-        `);
-      },
-
-      createDeck(e) {
-        e.preventDefault();
-        const title = document.getElementById('new-deck-title').value.trim();
-        const description = document.getElementById('new-deck-desc').value.trim();
-        if (!title) return;
-        const deck = { id: uid('deck'), title, description, createdAt: new Date().toISOString() };
-        this.db.decks.unshift(deck);
-        this.selectedDeckId = deck.id;
-        this.saveDatabase();
-        this.closeModal();
-        this.renderDecks();
-        this.toast('Набор создан');
-      },
-
-      startDeckStudy(deckId) {
-        this.selectedDeckId = deckId;
-        this.navigate('study');
-      },
-      openDeckEditor(deckId) {
-        this.selectedDeckId = deckId;
-        this.navigate('editor');
-      },
-
-      /* =====================================================================
-         2. РАЗДЕЛ: ТРЕНИРОВКА (STUDY / QUIZ)
-         ===================================================================== */
-      initStudyView() {
-        const select = document.getElementById('study-deck-select');
-        if (this.db.decks.length === 0) {
-          select.innerHTML = `<option>Нет наборов</option>`;
-          document.getElementById('study-workspace').innerHTML = `<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">Создайте набор и добавьте карточки, чтобы начать тренировку.</div>`;
-          return;
-        }
-        if (!this.db.decks.some(d => d.id === this.selectedDeckId)) {
-          this.selectedDeckId = this.db.decks[0].id;
-        }
-        select.innerHTML = this.db.decks.map(d =>
-          `<option value="${d.id}" ${d.id === this.selectedDeckId ? 'selected' : ''}>${escapeHtml(d.title)}</option>`
-        ).join('');
-        this.updateModeButtons();
-        this.startSession();
-      },
-
-      selectStudyDeck(deckId) {
-        this.selectedDeckId = deckId;
-        this.startSession();
-      },
-
-      setStudyMode(mode) {
-        this.studyMode = mode;
-        this.updateModeButtons();
-        this.startSession();
-      },
-
-      updateModeButtons() {
-        const flashBtn = document.getElementById('mode-flash-btn');
-        const quizBtn = document.getElementById('mode-quiz-btn');
-        const activeCls = 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
-        const idleCls = 'text-slate-600 dark:text-slate-400';
-        flashBtn.className = `flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${this.studyMode === 'flash' ? activeCls : idleCls}`;
-        quizBtn.className = `flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${this.studyMode === 'quiz' ? activeCls : idleCls}`;
-      },
-
-      startSession(customCards = null) {
-        const sourceCards = customCards || this.db.cards.filter(c => c.deckId === this.selectedDeckId);
-        const queue = sortCardsByErrors(sourceCards, this.db.attempts);
-        this.session = {
-          queue,
-          index: 0,
-          correct: 0,
-          wrong: 0,
-          wrongCards: [],
-          flipped: false,
-          answeredQuiz: false,
-          finished: false,
-        };
-        this.renderStudyWorkspace();
-      },
-
-      renderStudyWorkspace() {
-        const ws = document.getElementById('study-workspace');
-        if (!this.session || this.session.queue.length === 0) {
-          ws.innerHTML = `
-            <div class="text-center py-12 px-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-              <p class="text-slate-600 dark:text-slate-400">В этом наборе пока нет карточек.</p>
-              <button onclick="app.openDeckEditor('${this.selectedDeckId}')" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-600 text-white text-sm font-semibold">Добавить карточки</button>
-            </div>
-          `;
-          return;
-        }
-
-        // Экран результатов сессии
-        if (this.session.finished) {
-          const total = this.session.correct + this.session.wrong;
-          const pct = total ? Math.round((this.session.correct / total) * 100) : 0;
-          ws.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center shadow-sm space-y-5">
-              <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center text-2xl font-extrabold">
-                ${pct}%
-              </div>
-              <div>
-                <h2 class="text-2xl font-extrabold">Сессия завершена!</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                  Верно: <span class="font-semibold text-emerald-600 dark:text-emerald-400">${this.session.correct}</span> ·
-                  Ошибок: <span class="font-semibold text-rose-600 dark:text-rose-400">${this.session.wrong}</span>
-                </p>
-              </div>
-              <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
-                ${this.session.wrongCards.length > 0 ? `
-                  <button onclick="app.repeatErrors()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-all">
-                    Повторить ошибки (${this.session.wrongCards.length})
-                  </button>
-                ` : ''}
-                <button onclick="app.startSession()" class="px-5 py-3 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-white text-sm font-semibold transition-all">
-                  Пройти заново
-                </button>
-                <button onclick="app.navigate('decks')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition-all">
-                  К наборам
-                </button>
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        const card = this.session.queue[this.session.index];
-        const cardStats = getCardStats(card.id, this.db.attempts);
-        const progress = Math.round(((this.session.index) / this.session.queue.length) * 100);
-
-        const headerBar = `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <span>Карточка ${this.session.index + 1} из ${this.session.queue.length}</span>
-              <span>
-                <span class="text-emerald-600 dark:text-emerald-400">✓ ${this.session.correct}</span>
-                <span class="mx-1.5">·</span>
-                <span class="text-rose-600 dark:text-rose-400">✕ ${this.session.wrong}</span>
-              </span>
-            </div>
-            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width:${progress}%"></div>
-            </div>
-          </div>
-        `;
-
-        if (this.studyMode === 'flash') {
-          ws.innerHTML = `
-            ${headerBar}
-            <div class="perspective h-72 sm:h-80 cursor-pointer" onclick="app.flipCurrentCard()">
-              <div id="flash-card" class="flip-card w-full h-full ${this.session.flipped ? 'flipped' : ''}">
-                <div class="flip-card-inner">
-                  <!-- Лицевая сторона: Вопрос -->
-                  <div class="flip-face bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">${escapeHtml(card.tag || 'Без тега')}</span>
-                      <span class="text-xs text-slate-400">Ошибок ранее: ${cardStats.wrong}</span>
-                    </div>
-                    <div class="text-center text-lg sm:text-xl font-bold leading-snug my-auto px-2">${escapeHtml(card.question)}</div>
-                    <div class="text-center text-xs text-slate-400">Нажмите на карточку или <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Пробел</kbd></div>
-                  </div>
-                  <!-- Оборотная сторона: Ответ -->
-                  <div class="flip-face flip-back bg-slate-900 dark:bg-brand-900 text-white rounded-2xl border border-slate-800 dark:border-brand-700 shadow-md p-6 sm:p-8 flex flex-col justify-between">
-                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-brand-200">Ответ</div>
-                    <div class="text-center text-base sm:text-lg font-medium leading-relaxed my-auto px-2">${escapeHtml(card.answer)}</div>
-                    <div class="text-center text-xs text-slate-400 dark:text-brand-200">Оцените, насколько уверенно вы знали ответ</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <button onclick="app.answerFlash(false)" class="py-3.5 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold text-sm transition-all active:scale-[0.98]">
-                Не знаю (повторить)
-              </button>
-              <button onclick="app.answerFlash(true)" class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all active:scale-[0.98]">
-                Знаю
-              </button>
-            </div>
-          `;
-        } else {
-          // Режим «Тест (4 варианта)»
-          const options = this.buildQuizOptions(card);
-          ws.innerHTML = `
-            ${headerBar}
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-7 space-y-5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">${escapeHtml(card.tag || 'Без тега')}</span>
-                <span class="text-xs text-slate-400">Выберите 1 правильный ответ</span>
-              </div>
-              <div class="text-lg sm:text-xl font-bold leading-snug">${escapeHtml(card.question)}</div>
-              <div class="space-y-2.5" id="quiz-options">
-                ${options.map((opt, idx) => `
-                  <button onclick="app.answerQuiz(${idx}, ${opt.isCorrect})" class="quiz-opt w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-brand-500 text-sm leading-snug transition-all">
-                    <span class="font-bold mr-2 text-slate-400">${idx + 1}.</span>${escapeHtml(opt.text)}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }
-      },
-
-      flipCurrentCard() {
-        if (!this.session) return;
-        this.session.flipped = !this.session.flipped;
-        const el = document.getElementById('flash-card');
-        if (el) el.classList.toggle('flipped', this.session.flipped);
-      },
-
-      recordAttempt(card, isCorrect) {
-        this.db.attempts.push({
-          id: uid('att'),
-          cardId: card.id,
-          isCorrect,
-          mode: this.studyMode,
-          timestamp: new Date().toISOString(),
-        });
-        this.saveDatabase();
-        if (isCorrect) {
-          this.session.correct++;
-        } else {
-          this.session.wrong++;
-          if (!this.session.wrongCards.some(c => c.id === card.id)) {
-            this.session.wrongCards.push(card);
-          }
-        }
-      },
-
-      answerFlash(isCorrect) {
-        const card = this.session.queue[this.session.index];
-        this.recordAttempt(card, isCorrect);
-        this.nextCard();
-      },
-
-      buildQuizOptions(correctCard) {
-        const pool = this.db.cards.filter(c => c.id !== correctCard.id);
-        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
-        const options = [
-          { text: correctCard.answer, isCorrect: true },
-          ...shuffled.map(c => ({ text: c.answer, isCorrect: false })),
-        ];
-        return options.sort(() => Math.random() - 0.5);
-      },
-
-      answerQuiz(idx, isCorrect) {
-        if (this.session.answeredQuiz) return;
-        this.session.answeredQuiz = true;
-        const card = this.session.queue[this.session.index];
-        this.recordAttempt(card, isCorrect);
-
-        const buttons = document.querySelectorAll('.quiz-opt');
-        buttons.forEach((btn, i) => {
-          btn.disabled = true;
-          if (i === idx) {
-            btn.className = isCorrect
-              ? 'quiz-opt w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-sm font-semibold'
-              : 'quiz-opt w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 text-sm font-semibold';
-          }
-        });
-        setTimeout(() => this.nextCard(), 700);
-      },
-
-      nextCard() {
-        this.session.index++;
-        this.session.flipped = false;
-        this.session.answeredQuiz = false;
-        if (this.session.index >= this.session.queue.length) {
-          this.session.finished = true;
-        }
-        this.renderStudyWorkspace();
-      },
-
-      repeatErrors() {
-        const errCards = [...this.session.wrongCards];
-        this.startSession(errCards);
-      },
-
-      /* =====================================================================
-         3. РАЗДЕЛ: РЕДАКТОР (EDITOR)
-         ===================================================================== */
-      initEditorView() {
-        const select = document.getElementById('editor-deck-select');
-        if (this.db.decks.length === 0) {
-          select.innerHTML = `<option value="">Нет наборов</option>`;
-          document.getElementById('editor-cards-list').innerHTML = `<div class="text-center py-10 text-slate-500">Создайте набор в разделе «Наборы».</div>`;
-          return;
-        }
-        if (!this.db.decks.some(d => d.id === this.selectedDeckId)) {
-          this.selectedDeckId = this.db.decks[0].id;
-        }
-        select.innerHTML = this.db.decks.map(d =>
-          `<option value="${d.id}" ${d.id === this.selectedDeckId ? 'selected' : ''}>${escapeHtml(d.title)}</option>`
-        ).join('');
-        this.refreshTagFilter();
-        this.renderEditor();
-      },
-
-      selectEditorDeck(deckId) {
-        this.selectedDeckId = deckId;
-        this.refreshTagFilter();
-        this.renderEditor();
-      },
-
-      refreshTagFilter() {
-        const cards = this.db.cards.filter(c => c.deckId === this.selectedDeckId);
-        const tags = [...new Set(cards.map(c => c.tag).filter(Boolean))];
-        const el = document.getElementById('editor-tag-filter');
-        const prev = el.value;
-        el.innerHTML = `<option value="">Все теги</option>` +
-          tags.map(t => `<option value="${escapeHtml(t)}" ${t === prev ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
-      },
-
-      renderEditor() {
-        const query = (document.getElementById('editor-search').value || '').toLowerCase().trim();
-        const tag = document.getElementById('editor-tag-filter').value;
-        let cards = this.db.cards.filter(c => c.deckId === this.selectedDeckId);
-        if (tag) cards = cards.filter(c => c.tag === tag);
-        if (query) {
-          cards = cards.filter(c =>
-            c.question.toLowerCase().includes(query) ||
-            c.answer.toLowerCase().includes(query) ||
-            (c.tag || '').toLowerCase().includes(query)
-          );
-        }
-
-        const list = document.getElementById('editor-cards-list');
-        if (cards.length === 0) {
-          list.innerHTML = `<div class="text-center py-10 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 text-sm">Карточек по заданным условиям не найдено.</div>`;
-          return;
-        }
-
-        list.innerHTML = cards.map(c => {
-          const st = getCardStats(c.id, this.db.attempts);
-          return `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div class="space-y-1.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">${escapeHtml(c.tag || 'Без тега')}</span>
-                  <span class="text-xs text-slate-400">✓ ${st.correct} · ✕ ${st.wrong}</span>
-                </div>
-                <div class="font-bold text-sm sm:text-base">${escapeHtml(c.question)}</div>
-                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">${escapeHtml(c.answer)}</div>
-              </div>
-              <div class="flex gap-2 shrink-0">
-                <button onclick="app.openCardModal('${c.id}')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Изменить</button>
-                <button onclick="app.deleteCard('${c.id}')" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs font-semibold">Удалить</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      },
-
-      openCardModal(cardId = null) {
-        if (!this.selectedDeckId) {
-          this.toast('Сначала создайте набор', 'error');
-          return;
-        }
-        const existing = cardId ? this.db.cards.find(c => c.id === cardId) : null;
-        this.openModal(`
-          <h3 class="text-lg font-bold">${existing ? 'Редактировать карточку' : 'Новая карточка'}</h3>
-          <form onsubmit="app.saveCard(event, '${existing ? existing.id : ''}')" class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Тег</label>
-              <input id="card-tag" value="${escapeHtml(existing?.tag || '')}" placeholder="Например: SQL-запросы" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Вопрос</label>
-              <textarea id="card-q" required rows="2" placeholder="Введите вопрос..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(existing?.question || '')}</textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Ответ</label>
-              <textarea id="card-a" required rows="3" placeholder="Введите ответ..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(existing?.answer || '')}</textarea>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-brand-600 text-white text-sm font-semibold">Сохранить</button>
-            </div>
-          </form>
-        `);
-      },
-
-      saveCard(e, cardId) {
-        e.preventDefault();
-        const tag = document.getElementById('card-tag').value.trim() || 'Общее';
-        const question = document.getElementById('card-q').value.trim();
-        const answer = document.getElementById('card-a').value.trim();
-        if (!question || !answer) return;
-
-        if (cardId) {
-          const card = this.db.cards.find(c => c.id === cardId);
-          if (card) {
-            card.tag = tag;
-            card.question = question;
-            card.answer = answer;
-          }
-          this.toast('Карточка обновлена');
-        } else {
-          this.db.cards.unshift({
-            id: uid('card'),
-            deckId: this.selectedDeckId,
-            tag,
-            question,
-            answer,
-          });
-          this.toast('Карточка добавлена');
-        }
-        this.saveDatabase();
-        this.closeModal();
-        this.refreshTagFilter();
-        this.renderEditor();
-      },
-
-      deleteCard(cardId) {
-        this.db.cards = this.db.cards.filter(c => c.id !== cardId);
-        this.db.attempts = this.db.attempts.filter(a => a.cardId !== cardId);
-        this.saveDatabase();
-        this.refreshTagFilter();
-        this.renderEditor();
-        this.toast('Карточка удалена', 'info');
-      },
-
-      confirmDeleteDeck() {
-        const deck = this.db.decks.find(d => d.id === this.selectedDeckId);
-        if (!deck) return;
-        this.openModal(`
-          <h3 class="text-lg font-bold">Удалить набор?</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400">Набор «${escapeHtml(deck.title)}» и все его карточки будут удалены из локальной БД.</p>
-          <div class="flex justify-end gap-2 pt-2">
-            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
-            <button onclick="app.deleteCurrentDeck()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Удалить</button>
-          </div>
-        `);
-      },
-
-      deleteCurrentDeck() {
-        const ids = new Set(this.db.cards.filter(c => c.deckId === this.selectedDeckId).map(c => c.id));
-        this.db.decks = this.db.decks.filter(d => d.id !== this.selectedDeckId);
-        this.db.cards = this.db.cards.filter(c => c.deckId !== this.selectedDeckId);
-        this.db.attempts = this.db.attempts.filter(a => !ids.has(a.cardId));
-        this.selectedDeckId = this.db.decks[0]?.id || null;
-        this.saveDatabase();
-        this.closeModal();
-        this.initEditorView();
-        this.toast('Набор удалён', 'info');
-      },
-
-      /* =====================================================================
-         4. РАЗДЕЛ: СТАТИСТИКА, БЭКАП И UNIT-ТЕСТЫ
-         ===================================================================== */
-      renderStats() {
-        const overall = computeOverallStats(this.db.cards, this.db.attempts);
-        document.getElementById('stats-kpi').innerHTML = `
-          ${this.kpiCard('Всего ответов', overall.totalAttempts, 'История attempts')}
-          ${this.kpiCard('Общая точность', `${overall.accuracy}%`, `Верно: ${overall.correctAttempts}`)}
-          ${this.kpiCard('Изучено карточек', `${overall.studiedCards} / ${overall.totalCards}`, 'Уникальных карточек')}
-          ${this.kpiCard('Всего ошибок', overall.wrongAttempts, 'Для повторения', 'text-rose-600 dark:text-rose-400')}
-        `;
-
-        // SVG-диаграмма (кольцевая) распределения ответов
-        const r = 52;
-        const circ = 2 * Math.PI * r;
-        const correctFrac = overall.totalAttempts ? overall.correctAttempts / overall.totalAttempts : 0;
-        const dashCorrect = correctFrac * circ;
-        document.getElementById('stats-chart-container').innerHTML = `
-          <svg width="144" height="144" viewBox="0 0 144 144" class="shrink-0 -rotate-90">
-            <circle cx="72" cy="72" r="${r}" fill="none" stroke="currentColor" stroke-width="18" class="text-slate-100 dark:text-slate-800" />
-            ${overall.totalAttempts > 0 ? `
-              <circle cx="72" cy="72" r="${r}" fill="none" stroke="#f43f5e" stroke-width="18" stroke-dasharray="${circ} ${circ}" />
-              <circle cx="72" cy="72" r="${r}" fill="none" stroke="#10b981" stroke-width="18" stroke-dasharray="${dashCorrect} ${circ}" stroke-linecap="butt" />
-            ` : ''}
-          </svg>
-          <div class="space-y-2.5 text-sm">
-            <div class="flex items-center gap-2.5">
-              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-              <span>Верные ответы: <strong>${overall.correctAttempts}</strong></span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-              <span>Ошибки: <strong>${overall.wrongAttempts}</strong></span>
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 pt-1">
-              ${overall.totalAttempts === 0 ? 'Пройдите первую тренировку, чтобы увидеть диаграмму.' : `Доля правильных: ${overall.accuracy}%`}
-            </div>
-          </div>
-        `;
-
-        // Топ сложных карточек по ошибкам
-        const hard = this.db.cards
-          .map(c => ({ card: c, stats: getCardStats(c.id, this.db.attempts) }))
-          .filter(item => item.stats.wrong > 0)
-          .sort((a, b) => b.stats.wrong - a.stats.wrong)
-          .slice(0, 6);
-
-        const hardContainer = document.getElementById('stats-hard-cards');
-        if (hard.length === 0) {
-          hardContainer.innerHTML = `<div class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">Ошибок пока нет — отличная работа!</div>`;
-        } else {
-          hardContainer.innerHTML = hard.map(item => `
-            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold truncate">${escapeHtml(item.card.question)}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(item.card.tag || 'Общее')}</div>
-              </div>
-              <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">✕ ${item.stats.wrong}</span>
-            </div>
-          `).join('');
-        }
-
-        document.getElementById('db-meta-badge').textContent =
-          `v${this.db.meta.version} · обновлено ${new Date(this.db.meta.updatedAt).toLocaleString('ru-RU')}`;
-      },
-
-      /* Экспорт резервной копии JSON */
-      exportBackup() {
-        const dateStr = new Date().toISOString().slice(0, 10);
-        const filename = `flashlab_backup_${dateStr}.json`;
-        const blob = new Blob([JSON.stringify(this.db, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        this.toast(`Бэкап сохранён: ${filename}`);
-      },
-
-      /* Импорт резервной копии JSON с валидацией */
-      importBackup(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            const check = validateBackupSchema(parsed);
-            if (!check.valid) {
-              this.toast(`Ошибка формата: ${check.error}`, 'error');
-              return;
-            }
-            this.db = parsed;
-            this.db.meta = this.db.meta || { version: '1.0.0', schema: 'flashlab-pm01', updatedAt: new Date().toISOString() };
-            this.selectedDeckId = this.db.decks[0]?.id || null;
-            this.saveDatabase();
-            this.renderStats();
-            this.toast(`БД восстановлена: ${this.db.decks.length} наборов, ${this.db.cards.length} карточек`);
-          } catch (err) {
-            this.toast('Не удалось прочитать JSON-файл', 'error');
-          }
-        };
-        reader.readAsText(file);
-        event.target.value = '';
-      },
-
-      confirmResetDemo() {
-        this.openModal(`
-          <h3 class="text-lg font-bold">Сбросить базу к демо-данным?</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400">Все текущие изменения и история попыток будут заменены на 2 демонстрационных набора ПМ.01.</p>
-          <div class="flex justify-end gap-2 pt-2">
-            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
-            <button onclick="app.resetDemo()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">Сбросить</button>
-          </div>
-        `);
-      },
-
-      resetDemo() {
-        this.db = createDemoDatabase();
-        this.selectedDeckId = this.db.decks[0].id;
-        this.saveDatabase();
-        this.closeModal();
-        this.renderStats();
-        this.toast('База сброшена к демо-данным', 'info');
-      },
-
-      /* Встроенный раннер Unit-тестов (для демонстрации ПК 1.3 / ПК 1.4) */
-      runUnitTests() {
-        const tests = [
-          {
-            name: 'Сортировка по ошибкам (sortCardsByErrors)',
-            fn: () => {
-              const cards = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-              const attempts = [
-                { cardId: 'a', isCorrect: true },
-                { cardId: 'b', isCorrect: false },
-                { cardId: 'b', isCorrect: false },
-                { cardId: 'c', isCorrect: false },
-              ];
-              const sorted = sortCardsByErrors(cards, attempts);
-              return sorted[0].id === 'b' && sorted[1].id === 'c' && sorted[2].id === 'a';
-            }
-          },
-          {
-            name: 'Валидация корректного JSON-бэкапа',
-            fn: () => {
-              const demo = createDemoDatabase();
-              return validateBackupSchema(demo).valid === true;
-            }
-          },
-          {
-            name: 'Отклонение повреждённого JSON-бэкапа',
-            fn: () => {
-              const bad = { decks: 'not_array', cards: [] };
-              return validateBackupSchema(bad).valid === false;
-            }
-          },
-          {
-            name: 'Расчёт общей точности (computeOverallStats)',
-            fn: () => {
-              const cards = [{ id: '1' }, { id: '2' }];
-              const attempts = [
-                { cardId: '1', isCorrect: true },
-                { cardId: '1', isCorrect: true },
-                { cardId: '1', isCorrect: true },
-                { cardId: '2', isCorrect: false },
-              ];
-              const st = computeOverallStats(cards, attempts);
-              return st.totalAttempts === 4 && st.accuracy === 75 && st.studiedCards === 2;
-            }
-          },
-        ];
-
-        const results = tests.map(t => {
-          let passed = false;
-          try { passed = Boolean(t.fn()); } catch { passed = false; }
-          return { name: t.name, passed };
-        });
-
-        const passedCount = results.filter(r => r.passed).length;
-        document.getElementById('unit-test-results').innerHTML = `
-          <div class="space-y-2">
-            ${results.map(r => `
-              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${
-                r.passed
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60'
-                  : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60'
-              }">
-                <span class="font-medium text-slate-800 dark:text-slate-100">${escapeHtml(r.name)}</span>
-                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${
-                  r.passed ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
-                }">${r.passed ? 'PASS' : 'FAIL'}</span>
-              </div>
-            `).join('')}
-            <div class="text-xs text-slate-500 dark:text-slate-400 pt-1">
-              Итог: пройдено ${passedCount} из ${results.length} тестов.
-            </div>
-          </div>
-        `;
-      },
-    };
-
-    // Запуск приложения после загрузки DOM
-    window.addEventListener('DOMContentLoaded', () => app.init());
-  </script>
+<body>
+<div class="app">
+<header>
+<div class="brand">
+<div class="logo">FL</div>
+<div>
+<h1>FlashLab</h1>
+<p>Офлайн-тренажёр</p>
+</div>
+</div>
+<button id="themeToggle" class="btn" type="button">Тёмная тема</button>
+</header>
+
+<nav class="tabs" aria-label="Разделы">
+<button class="tab-btn active" data-tab="decks" type="button">Наборы</button>
+<button class="tab-btn" data-tab="train" type="button">Тренировка</button>
+<button class="tab-btn" data-tab="exam" type="button">Экзамен</button>
+<button class="tab-btn" data-tab="editor" type="button">Редактор</button>
+<button class="tab-btn" data-tab="stats" type="button">Статистика и БД</button>
+</nav>
+
+<!-- Наборы -->
+<section id="tab-decks" class="panel active">
+<div class="card">
+<div class="row-between">
+<div>
+<h2 style="margin:0;font-size:1.1rem;">Предметные наборы</h2>
+<p class="hint">Карточка считается освоенной после двух верных ответов подряд.</p>
+</div>
+<button id="openDeckModal" class="btn btn-primary" type="button">+ Новый набор</button>
+</div>
+</div>
+<div id="decksList" class="grid-2"></div>
+</section>
+
+<!-- Тренировка -->
+<section id="tab-train" class="panel">
+<div class="card">
+<div class="row-between">
+<div style="min-width:220px;flex:1;">
+<label for="trainDeckSelect" style="font-size:0.85rem;color:var(--muted);">Набор для тренировки</label>
+<select id="trainDeckSelect"></select>
+</div>
+<div id="trainProgress" class="badge">0 / 0 освоено</div>
+</div>
+<p class="hint">Отвечай честно — от этого зависит твой прогресс.</p>
+
+<div id="flashcard" class="flashcard" role="button" tabindex="0">
+<div id="cardBadge" class="badge">Вопрос</div>
+<div id="cardText" class="term">Загрузка...</div>
+<div id="cardHint" class="sub">Нажми на карточку, чтобы открыть ответ</div>
+</div>
+
+<div class="row-between">
+<button id="flipBtn" class="btn" type="button">Перевернуть</button>
+<div class="row">
+<button id="markHardBtn" class="btn btn-warn" type="button" disabled>Не запомнил</button>
+<button id="markEasyBtn" class="btn btn-ok" type="button" disabled>Запомнил</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Экзамен -->
+<section id="tab-exam" class="panel">
+<div class="card">
+<div class="row-between">
+<div style="min-width:220px;flex:1;">
+<label for="examTopicSelect" style="font-size:0.85rem;color:var(--muted);">Тема экзамена</label>
+<select id="examTopicSelect">
+<option value="ALL">Все темы</option>
+<option value="history">История</option>
+<option value="biology">Биология</option>
+<option value="math">Математика</option>
+<option value="cs">Информатика</option>
+</select>
+</div>
+<button id="startExamBtn" class="btn btn-primary" type="button">Начать экзамен</button>
+</div>
+<p class="hint">Выбирай вариант без спешки: варианты подбираются строго в рамках темы вопроса.</p>
+</div>
+
+<div id="examBox" class="card" style="display:none;">
+<div class="row-between">
+<span id="examCounter" class="badge">Вопрос 1</span>
+<span id="examScore" class="hint">Верно: 0</span>
+</div>
+<h3 id="examQuestion" style="margin:14px 0 6px;"></h3>
+<p id="examTopicLabel" class="hint"></p>
+<div id="examOptions" class="options"></div>
+<div class="row-between" style="margin-top:16px;">
+<span id="examFeedback" class="hint"></span>
+<button id="nextExamBtn" class="btn btn-primary" type="button" disabled>Далее</button>
+</div>
+</div>
+
+<div id="examMistakesBox" class="card" style="display:none;">
+<div class="row-between" style="margin-bottom:12px;">
+<div>
+<h3 style="margin:0;">Работа над ошибками</h3>
+<p class="hint">Разбери вопросы, в которых были неточности, и при желании пройди их заново.</p>
+</div>
+<button id="retryMistakesBtn" class="btn btn-primary" type="button">Повторить ошибки</button>
+</div>
+<div id="examMistakesList"></div>
+</div>
+</section>
+
+<!-- Редактор -->
+<section id="tab-editor" class="panel">
+<div class="card">
+<h2 style="margin:0 0 4px;font-size:1.1rem;">Добавить карточку</h2>
+<p class="hint">Формулируй вопрос коротко, а в ответе оставляй суть — так проще повторять.</p>
+<form id="cardForm" style="margin-top:12px;">
+<div class="grid-2">
+<div class="field">
+<label for="editorDeckSelect">Набор</label>
+<select id="editorDeckSelect"></select>
+</div>
+<div class="field">
+<label for="editorFront">Вопрос / термин</label>
+<input id="editorFront" type="text" required placeholder="Например: Что такое инкапсуляция?" />
+</div>
+</div>
+<div class="field">
+<label for="editorBack">Ответ / определение</label>
+<textarea id="editorBack" required placeholder="Краткий и точный ответ"></textarea>
+</div>
+<button class="btn btn-primary" type="submit">Сохранить карточку</button>
+</form>
+</div>
+
+<div class="card">
+<div class="row-between">
+<h3 style="margin:0;">Карточки набора</h3>
+<select id="editorFilterSelect" style="max-width:240px;"></select>
+</div>
+<div id="editorList" style="margin-top:8px;"></div>
+</div>
+</section>
+
+<!-- Статистика и БД -->
+<section id="tab-stats" class="panel">
+<div class="stats-grid">
+<div class="stat">
+<div class="label">Всего карточек</div>
+<div id="statTotalCards" class="value">0</div>
+</div>
+<div class="stat">
+<div class="label">Освоено (серия 2+)</div>
+<div id="statMastered" class="value">0</div>
+</div>
+<div class="stat">
+<div class="label">Проведено экзаменов</div>
+<div id="statExams" class="value">0</div>
+</div>
+<div class="stat">
+<div class="label">Средний результат</div>
+<div id="statAvg" class="value">0%</div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin:0 0 6px;">Резервное копирование и сброс</h3>
+<p class="hint">Хранится локально в браузере. Перед восстановлением из JSON покажем сводку файла.</p>
+<div class="row" style="margin-top:12px;">
+<button id="exportJsonBtn" class="btn btn-primary" type="button">Экспорт JSON</button>
+<button id="importJsonBtn" class="btn" type="button">Импорт JSON</button>
+<input id="importFileInput" type="file" accept="application/json" style="display:none;" />
+<button id="resetDbBtn" class="btn btn-bad" type="button">Сбросить данные</button>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin:0 0 8px;">История экзаменов</h3>
+<div id="examHistoryList"></div>
+</div>
+
+<div class="card">
+<div class="row-between">
+<div>
+<h3 style="margin:0;">Автотесты</h3>
+<p class="hint">Проверка ключевых правил без изменения рабочих данных.</p>
+</div>
+<button id="runTestsBtn" class="btn" type="button">Запустить тесты</button>
+</div>
+<div id="testResults" style="margin-top:12px;"></div>
+</div>
+</section>
+</div>
+
+<!-- Модалка создания набора -->
+<div id="deckModal" class="modal-backdrop" aria-hidden="true">
+<div class="modal">
+<h3 style="margin:0 0 12px;">Новый набор</h3>
+<form id="deckForm">
+<div class="field">
+<label for="deckTitleInput">Название</label>
+<input id="deckTitleInput" type="text" required placeholder="Например: Алгоритмы" />
+</div>
+<div class="field">
+<label for="deckTopicInput">Тема для экзамена</label>
+<select id="deckTopicInput">
+<option value="history">История</option>
+<option value="biology">Биология</option>
+<option value="math">Математика</option>
+<option value="cs">Информатика</option>
+</select>
+</div>
+<div class="row" style="justify-content:flex-end;">
+<button id="closeDeckModal" class="btn" type="button">Отмена</button>
+<button class="btn btn-primary" type="submit">Создать</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+const STORAGE_KEY = "flashlab_state_v1";
+const THEME_KEY = "flashlab_theme_v1";
+
+const TOPIC_LABELS = {
+history: "История",
+biology: "Биология",
+math: "Математика",
+cs: "Информатика"
+};
+
+const DISTRACTOR_BANK = {
+history: [
+"Вестфальский мир 1648 года",
+"Великая хартия вольностей 1215 года",
+"Реформы Столыпина",
+"Эпоха Просвещения",
+"Континентальная блокада"
+],
+biology: [
+"Митохондрия",
+"Фотосинтез в хлоропластах",
+"Осмос через мембрану",
+"Рибосомный синтез белка",
+"Гомеостаз организма"
+],
+math: [
+"Производная функции",
+"Теорема Пифагора",
+"Математическое ожидание",
+"Предел последовательности",
+"Определитель матрицы"
+],
+cs: [
+"Бинарный поиск",
+"Хеш-таблица",
+"Рекурсивный обход дерева",
+"Нормализация баз данных",
+"Протокол TCP/IP"
+]
+};
+
+function createSeedState() {
+return {
+decks: [
+{
+id: "deck-history",
+title: "История: ключевые вехи",
+topic: "history",
+cards: [
+{ id: "h1", front: "Год принятия Великой хартии вольностей", back: "1215 год", streak: 0 },
+{ id: "h2", front: "Итог Вестфальского мира 1648 года", back: "Завершение Тридцатилетней войны в Европе", streak: 0 },
+{ id: "h3", front: "Что такое репарации", back: "Материальное возмещение ущерба по международному праву", streak: 0 }
+]
+},
+{
+id: "deck-biology",
+title: "Биология: клетка и обмен",
+topic: "biology",
+cards: [
+{ id: "b1", front: "Органоид синтеза АТФ в эукариотах", back: "Митохондрия", streak: 0 },
+{ id: "b2", front: "Процесс образования глюкозы на свету", back: "Фотосинтез", streak: 0 },
+{ id: "b3", front: "Диффузия растворителя через мембрану", back: "Осмос", streak: 0 }
+]
+},
+{
+id: "deck-math",
+title: "Математика: основы анализа",
+topic: "math",
+cards: [
+{ id: "m1", front: "Геометрический смысл производной", back: "Угловой коэффициент касательной к графику", streak: 0 },
+{ id: "m2", front: "Связь катетов и гипотенузы", back: "a² + b² = c²", streak: 0 },
+{ id: "m3", front: "Среднее взвешенное значений случайной величины", back: "Математическое ожидание", streak: 0 }
+]
+},
+{
+id: "deck-cs",
+title: "Информатика: структуры и сети",
+topic: "cs",
+cards: [
+{ id: "c1", front: "Сложность бинарного поиска в отсортированном массиве", back: "O(log n)", streak: 0 },
+{ id: "c2", front: "Структура для доступа по ключу за O(1) в среднем", back: "Хеш-таблица", streak: 0 },
+{ id: "c3", front: "Надёжная передача пакетов с контролем доставки", back: "Протокол TCP", streak: 0 }
+]
+}
+],
+examHistory: []
+};
+}
+
+let state = createSeedState();
+let currentTrainDeckId = null;
+let currentCardIndex = 0;
+let isFlipped = false;
+
+let examSession = null;
+let lastExamMistakes = [];
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg) {
+const el = $("toast");
+el.textContent = msg;
+el.classList.add("show");
+clearTimeout(showToast._t);
+showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function loadState() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (!raw) return createSeedState();
+const parsed = JSON.parse(raw);
+if (!parsed || !Array.isArray(parsed.decks) || parsed.decks.length === 0) {
+return createSeedState();
+}
+parsed.examHistory = Array.isArray(parsed.examHistory) ? parsed.examHistory : [];
+return parsed;
+} catch {
+return createSeedState();
+}
+}
+
+function saveState() {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+} catch {
+showToast("Не удалось сохранить данные локально");
+}
+}
+
+function applyTheme(theme) {
+const next = theme === "dark" ? "dark" : "light";
+document.documentElement.setAttribute("data-theme", next);
+$("themeToggle").textContent = next === "dark" ? "Светлая тема" : "Тёмная тема";
+try {
+localStorage.setItem(THEME_KEY, next);
+} catch {}
+}
+
+function shuffle(arr) {
+const copy = arr.slice();
+for (let i = copy.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[copy[i], copy[j]] = [copy[j], copy[i]];
+}
+return copy;
+}
+
+function switchTab(tabName) {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+btn.classList.toggle("active", btn.dataset.tab === tabName);
+});
+document.querySelectorAll(".panel").forEach((panel) => {
+panel.classList.toggle("active", panel.id === "tab-" + tabName);
+});
+if (tabName === "stats") renderStats();
+if (tabName === "editor") renderEditor();
+if (tabName === "train") renderTrain();
+if (tabName === "decks") renderDecks();
+}
+
+function renderDecks() {
+const container = $("decksList");
+container.innerHTML = "";
+state.decks.forEach((deck) => {
+const mastered = deck.cards.filter((c) => c.streak >= 2).length;
+const card = document.createElement("div");
+card.className = "card";
+card.innerHTML = `
+<div class="row-between">
+<span class="badge">${TOPIC_LABELS[deck.topic] || deck.topic}</span>
+<span class="badge ${mastered === deck.cards.length && deck.cards.length > 0 ? "ok" : ""}">
+${mastered} / ${deck.cards.length} освоено
+</span>
+</div>
+<h3 style="margin:10px 0 6px;">${escapeHtml(deck.title)}</h3>
+<p class="hint">Карточек: ${deck.cards.length}</p>
+<div class="row" style="margin-top:12px;">
+<button class="btn btn-primary" data-train-deck="${deck.id}" type="button">Тренировать</button>
+<button class="btn" data-edit-deck="${deck.id}" type="button">Карточки</button>
+</div>
+`;
+container.appendChild(card);
+});
+
+container.querySelectorAll("[data-train-deck]").forEach((btn) => {
+btn.addEventListener("click", () => {
+currentTrainDeckId = btn.dataset.trainDeck;
+currentCardIndex = 0;
+isFlipped = false;
+switchTab("train");
+});
+});
+
+container.querySelectorAll("[data-edit-deck]").forEach((btn) => {
+btn.addEventListener("click", () => {
+$("editorDeckSelect").value = btn.dataset.editDeck;
+$("editorFilterSelect").value = btn.dataset.editDeck;
+switchTab("editor");
+});
+});
+}
+
+function syncDeckSelects() {
+const trainSel = $("trainDeckSelect");
+const edSel = $("editorDeckSelect");
+const filterSel = $("editorFilterSelect");
+
+const prevTrain = currentTrainDeckId || trainSel.value;
+const prevEd = edSel.value;
+const prevFilter = filterSel.value;
+
+const optionsHtml = state.decks
+.map((d) => `<option value="${d.id}">${escapeHtml(d.title)}</option>`)
+.join("");
+
+trainSel.innerHTML = optionsHtml;
+edSel.innerHTML = optionsHtml;
+filterSel.innerHTML = optionsHtml;
+
+if (state.decks.some((d) => d.id === prevTrain)) trainSel.value = prevTrain;
+currentTrainDeckId = trainSel.value || (state.decks[0] && state.decks[0].id) || null;
+
+if (state.decks.some((d) => d.id === prevEd)) edSel.value = prevEd;
+if (state.decks.some((d) => d.id === prevFilter)) filterSel.value = prevFilter;
+}
+
+function renderTrain() {
+syncDeckSelects();
+const deck = state.decks.find((d) => d.id === currentTrainDeckId) || state.decks[0];
+if (!deck || deck.cards.length === 0) {
+$("trainProgress").textContent = "0 / 0 освоено";
+$("cardBadge").textContent = "Пусто";
+$("cardText").textContent = "В этом наборе пока нет карточек";
+$("cardHint").textContent = "Добавь карточку во вкладке «Редактор»";
+$("markHardBtn").disabled = true;
+$("markEasyBtn").disabled = true;
+return;
+}
+
+if (currentCardIndex >= deck.cards.length) currentCardIndex = 0;
+const card = deck.cards[currentCardIndex];
+const mastered = deck.cards.filter((c) => c.streak >= 2).length;
+
+$("trainProgress").textContent = `${mastered} / ${deck.cards.length} освоено`;
+$("cardBadge").textContent = isFlipped
+? `Ответ · серия ${card.streak}`
+: `Вопрос · серия ${card.streak}`;
+$("cardText").textContent = isFlipped ? card.back : card.front;
+$("cardHint").textContent = isFlipped
+? "Оцени ответ честно кнопками ниже"
+: "Нажми на карточку, чтобы открыть ответ";
+
+$("markHardBtn").disabled = !isFlipped;
+$("markEasyBtn").disabled = !isFlipped;
+}
+
+function flipCard() {
+const deck = state.decks.find((d) => d.id === currentTrainDeckId);
+if (!deck || deck.cards.length === 0) return;
+isFlipped = !isFlipped;
+renderTrain();
+}
+
+function rateCard(known) {
+const deck = state.decks.find((d) => d.id === currentTrainDeckId);
+if (!deck || deck.cards.length === 0 || !isFlipped) return;
+const card = deck.cards[currentCardIndex];
+card.streak = known ? card.streak + 1 : 0;
+saveState();
+isFlipped = false;
+currentCardIndex = (currentCardIndex + 1) % deck.cards.length;
+renderTrain();
+showToast(known ? "Ответ засчитан" : "Серия сброшена, повторим");
+}
+
+function buildOptionsForQuestion(topic, answer) {
+const sameTopicAnswers = [];
+state.decks.forEach((d) => {
+if (d.topic === topic) {
+d.cards.forEach((c) => {
+if (c.back !== answer && !sameTopicAnswers.includes(c.back)) {
+sameTopicAnswers.push(c.back);
+}
+});
+}
+});
+const bank = (DISTRACTOR_BANK[topic] || []).filter((x) => x !== answer);
+const distractors = shuffle([...new Set([...sameTopicAnswers, ...bank])]).slice(0, 3);
+return shuffle([answer, ...distractors]);
+}
+
+function buildExamQuestions(topic) {
+const pool = [];
+state.decks.forEach((deck) => {
+if (topic !== "ALL" && deck.topic !== topic) return;
+deck.cards.forEach((card) => {
+pool.push({
+topic: deck.topic,
+deckTitle: deck.title,
+question: card.front,
+answer: card.back
+});
+});
+});
+
+return shuffle(pool).slice(0, 8).map((item) => ({
+...item,
+options: buildOptionsForQuestion(item.topic, item.answer)
+}));
+}
+
+function startExam(customQuestions, labelOverride) {
+const topic = $("examTopicSelect").value;
+const questions = Array.isArray(customQuestions) ? customQuestions : buildExamQuestions(topic);
+if (questions.length === 0) {
+showToast("Нет карточек для выбранной темы");
+return;
+}
+examSession = {
+topic,
+label: labelOverride || (topic === "ALL" ? "Все темы" : TOPIC_LABELS[topic]),
+isRetry: Array.isArray(customQuestions),
+questions,
+index: 0,
+correct: 0,
+mistakes: [],
+answered: false
+};
+$("examBox").style.display = "block";
+$("examMistakesBox").style.display = "none";
+renderExamQuestion();
+}
+
+function renderMistakesBox(mistakes) {
+const box = $("examMistakesBox");
+const list = $("examMistakesList");
+if (!mistakes || mistakes.length === 0) {
+box.style.display = "none";
+list.innerHTML = "";
+return;
+}
+lastExamMistakes = mistakes.slice();
+list.innerHTML = mistakes
+.map(
+(m) => `
+<div class="mistake-card">
+<div class="row-between">
+<strong>${escapeHtml(m.question)}</strong>
+<span class="badge">${escapeHtml(TOPIC_LABELS[m.topic] || m.topic)}</span>
+</div>
+<div class="wrong-ans">Твой ответ: ${escapeHtml(m.selected)}</div>
+<div class="right-ans">Правильно: ${escapeHtml(m.answer)}</div>
+</div>
+`
+)
+.join("");
+box.style.display = "block";
+}
+
+function renderExamQuestion() {
+if (!examSession) return;
+const { questions, index, correct, mistakes } = examSession;
+
+if (index >= questions.length) {
+const pct = Math.round((correct / questions.length) * 100);
+state.examHistory.unshift({
+date: new Date().toLocaleString("ru-RU"),
+topic: examSession.label,
+correct,
+total: questions.length,
+pct
+});
+state.examHistory = state.examHistory.slice(0, 20);
+saveState();
+
+$("examCounter").textContent = "Итог";
+$("examScore").textContent = `Верно: ${correct} из ${questions.length}`;
+$("examQuestion").textContent = `Экзамен завершён — ${pct}%`;
+$("examTopicLabel").textContent =
+mistakes.length > 0
+? `Ошибок: ${mistakes.length}. Ниже можно разобрать и повторить их.`
+: "Без единой ошибки — отличный результат!";
+$("examOptions").innerHTML = "";
+$("examFeedback").textContent = "";
+$("nextExamBtn").disabled = true;
+
+renderMistakesBox(mistakes);
+examSession = null;
+return;
+}
+
+const q = questions[index];
+examSession.answered = false;
+$("examCounter").textContent = `Вопрос ${index + 1} из ${questions.length}`;
+$("examScore").textContent = `Верно: ${correct}`;
+$("examQuestion").textContent = q.question;
+$("examTopicLabel").textContent = `Тема: ${TOPIC_LABELS[q.topic] || q.topic}`;
+$("examFeedback").textContent = "";
+$("nextExamBtn").disabled = true;
+
+const optsEl = $("examOptions");
+optsEl.innerHTML = "";
+q.options.forEach((opt) => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "option-btn";
+btn.textContent = opt;
+btn.addEventListener("click", () => {
+if (examSession.answered) return;
+examSession.answered = true;
+const isCorrect = opt === q.answer;
+if (isCorrect) {
+examSession.correct += 1;
+} else {
+examSession.mistakes.push({
+topic: q.topic,
+deckTitle: q.deckTitle,
+question: q.question,
+answer: q.answer,
+selected: opt
+});
+}
+
+optsEl.querySelectorAll(".option-btn").forEach((b) => {
+if (b.textContent === q.answer) b.classList.add("correct");
+else if (b === btn && !isCorrect) b.classList.add("wrong");
+b.disabled = true;
+});
+
+$("examScore").textContent = `Верно: ${examSession.correct}`;
+$("examFeedback").textContent = isCorrect ? "Верно" : `Правильный ответ: ${q.answer}`;
+$("nextExamBtn").disabled = false;
+});
+optsEl.appendChild(btn);
+});
+}
+
+function renderEditor() {
+syncDeckSelects();
+const deckId = $("editorFilterSelect").value;
+const deck = state.decks.find((d) => d.id === deckId) || state.decks[0];
+const list = $("editorList");
+list.innerHTML = "";
+
+if (!deck || deck.cards.length === 0) {
+list.innerHTML = `<p class="hint">В этом наборе пока нет карточек.</p>`;
+return;
+}
+
+deck.cards.forEach((card) => {
+const row = document.createElement("div");
+row.className = "list-item";
+row.innerHTML = `
+<div>
+<strong>${escapeHtml(card.front)}</strong>
+<div class="hint">${escapeHtml(card.back)}</div>
+</div>
+<button class="btn btn-bad" data-del-card="${card.id}" type="button">Удалить</button>
+`;
+list.appendChild(row);
+});
+
+list.querySelectorAll("[data-del-card]").forEach((btn) => {
+btn.addEventListener("click", () => {
+deck.cards = deck.cards.filter((c) => c.id !== btn.dataset.delCard);
+saveState();
+renderEditor();
+showToast("Карточка удалена");
+});
+});
+}
+
+function renderStats() {
+const allCards = state.decks.flatMap((d) => d.cards);
+const mastered = allCards.filter((c) => c.streak >= 2).length;
+const examsCount = state.examHistory.length;
+const avg = examsCount
+? Math.round(state.examHistory.reduce((acc, item) => acc + item.pct, 0) / examsCount)
+: 0;
+
+$("statTotalCards").textContent = String(allCards.length);
+$("statMastered").textContent = String(mastered);
+$("statExams").textContent = String(examsCount);
+$("statAvg").textContent = `${avg}%`;
+
+const histEl = $("examHistoryList");
+if (examsCount === 0) {
+histEl.innerHTML = `<p class="hint">Попыток пока не было.</p>`;
+} else {
+histEl.innerHTML = state.examHistory
+.map(
+(item) => `
+<div class="list-item">
+<div>
+<strong>${escapeHtml(item.topic)}</strong>
+<div class="hint">${escapeHtml(item.date)}</div>
+</div>
+<span class="badge ${item.pct >= 70 ? "ok" : ""}">${item.correct}/${item.total} (${item.pct}%)</span>
+</div>
+`
+)
+.join("");
+}
+}
+
+function exportJson() {
+const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "flashlab-backup.json";
+a.click();
+URL.revokeObjectURL(url);
+showToast("Резервная копия сохранена");
+}
+
+function handleImportFile(file) {
+if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
+try {
+const parsed = JSON.parse(String(reader.result || ""));
+if (!parsed || !Array.isArray(parsed.decks) || parsed.decks.length === 0) {
+showToast("Файл не содержит корректных наборов");
+return;
+}
+const cardsCount = parsed.decks.reduce(
+(sum, d) => sum + (Array.isArray(d.cards) ? d.cards.length : 0),
+0
+);
+const ok = window.confirm(
+`Восстановить ${parsed.decks.length} набор(ов) и ${cardsCount} карточек? Текущие данные будут заменены.`
+);
+if (!ok) return;
+state = {
+decks: parsed.decks,
+examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : []
+};
+saveState();
+renderAll();
+showToast("Данные восстановлены");
+} catch {
+showToast("Ошибка чтения JSON-файла");
+}
+};
+reader.readAsText(file);
+}
+
+function runSelfTests() {
+const results = [];
+const assert = (name, cond) => results.push({ name, pass: Boolean(cond) });
+
+assert("Есть 4 базовых набора", state.decks.length >= 4);
+
+const examAll = buildExamQuestions("ALL");
+assert("Экзамен «Все темы» формирует вопросы", examAll.length > 0);
+
+const mathExam = buildExamQuestions("math");
+assert(
+"Вопросы экзамена по математике имеют варианты из темы",
+mathExam.length > 0 && mathExam.every((q) => q.options.includes(q.answer) && q.options.length >= 2)
+);
+
+const seedCheck = createSeedState();
+assert("Сброс создаёт чистую структуру с сериями 0", seedCheck.decks[0].cards[0].streak === 0);
+
+$("testResults").innerHTML = results
+.map(
+(r) =>
+`<div class="list-item"><span>${escapeHtml(r.name)}</span><span class="${r.pass ? "test-pass" : "test-fail"}">${r.pass ? "PASS" : "FAIL"}</span></div>`
+)
+.join("");
+}
+
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;");
+}
+
+function renderAll() {
+syncDeckSelects();
+renderDecks();
+renderTrain();
+renderEditor();
+renderStats();
+}
+
+function bindEvents() {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+$("themeToggle").addEventListener("click", () => {
+const current = document.documentElement.getAttribute("data-theme");
+applyTheme(current === "dark" ? "light" : "dark");
+});
+
+$("openDeckModal").addEventListener("click", () => $("deckModal").classList.add("open"));
+$("closeDeckModal").addEventListener("click", () => $("deckModal").classList.remove("open"));
+$("deckModal").addEventListener("click", (e) => {
+if (e.target === $("deckModal")) $("deckModal").classList.remove("open");
+});
+
+$("deckForm").addEventListener("submit", (e) => {
+e.preventDefault();
+const title = $("deckTitleInput").value.trim();
+const topic = $("deckTopicInput").value;
+if (!title) return;
+const newDeck = {
+id: "deck-" + Date.now(),
+title,
+topic,
+cards: []
+};
+state.decks.push(newDeck);
+saveState();
+$("deckForm").reset();
+$("deckModal").classList.remove("open");
+currentTrainDeckId = newDeck.id;
+renderAll();
+showToast("Набор создан");
+});
+
+$("trainDeckSelect").addEventListener("change", (e) => {
+currentTrainDeckId = e.target.value;
+currentCardIndex = 0;
+isFlipped = false;
+renderTrain();
+});
+
+$("flashcard").addEventListener("click", flipCard);
+$("flashcard").addEventListener("keydown", (e) => {
+if (e.key === "Enter" || e.key === " ") {
+e.preventDefault();
+flipCard();
+}
+});
+$("flipBtn").addEventListener("click", flipCard);
+$("markHardBtn").addEventListener("click", () => rateCard(false));
+$("markEasyBtn").addEventListener("click", () => rateCard(true));
+
+$("startExamBtn").addEventListener("click", () => startExam());
+$("nextExamBtn").addEventListener("click", () => {
+if (!examSession) return;
+examSession.index += 1;
+renderExamQuestion();
+});
+$("retryMistakesBtn").addEventListener("click", () => {
+if (!lastExamMistakes.length) return;
+const retryQuestions = shuffle(lastExamMistakes).map((m) => ({
+topic: m.topic,
+deckTitle: m.deckTitle,
+question: m.question,
+answer: m.answer,
+options: buildOptionsForQuestion(m.topic, m.answer)
+}));
+startExam(retryQuestions, "Работа над ошибками");
+});
+
+$("cardForm").addEventListener("submit", (e) => {
+e.preventDefault();
+const deckId = $("editorDeckSelect").value;
+const front = $("editorFront").value.trim();
+const back = $("editorBack").value.trim();
+const deck = state.decks.find((d) => d.id === deckId);
+if (!deck || !front || !back) return;
+deck.cards.push({ id: "c-" + Date.now(), front, back, streak: 0 });
+saveState();
+$("editorFront").value = "";
+$("editorBack").value = "";
+$("editorFilterSelect").value = deckId;
+renderAll();
+showToast("Карточка добавлена");
+});
+
+$("editorFilterSelect").addEventListener("change", renderEditor);
+
+$("exportJsonBtn").addEventListener("click", exportJson);
+$("importJsonBtn").addEventListener("click", () => $("importFileInput").click());
+$("importFileInput").addEventListener("change", (e) => {
+handleImportFile(e.target.files && e.target.files[0]);
+e.target.value = "";
+});
+
+$("resetDbBtn").addEventListener("click", () => {
+if (!window.confirm("Сбросить все наборы, карточки и историю экзаменов?")) return;
+state = createSeedState();
+currentTrainDeckId = state.decks[0].id;
+currentCardIndex = 0;
+isFlipped = false;
+saveState();
+renderAll();
+showToast("Данные сброшены к исходным");
+});
+
+$("runTestsBtn").addEventListener("click", runSelfTests);
+}
+
+function init() {
+let savedTheme = "light";
+try {
+savedTheme = localStorage.getItem(THEME_KEY) || "light";
+} catch {}
+applyTheme(savedTheme);
+state = loadState();
+bindEvents();
+renderAll();
+runSelfTests();
+}
+
+init();
+})();
+</script>
 </body>
 </html>
