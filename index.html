@@ -236,6 +236,32 @@ justify-content: space-between;
 gap: 10px;
 }
 
+.segmented {
+display: inline-flex;
+background: var(--surface-2);
+border: 1px solid var(--border);
+border-radius: 11px;
+padding: 3px;
+gap: 3px;
+}
+
+.seg-btn {
+border: 0;
+background: transparent;
+color: var(--muted);
+padding: 7px 12px;
+border-radius: 8px;
+font-size: 0.88rem;
+font-weight: 600;
+cursor: pointer;
+}
+
+.seg-btn.active {
+background: var(--surface);
+color: var(--text);
+box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
 button, select, input, textarea {
 font: inherit;
 color: var(--text);
@@ -313,13 +339,13 @@ color: var(--ok);
 }
 
 .flashcard {
-min-height: 280px;
+min-height: 240px;
 display: flex;
 flex-direction: column;
 justify-content: center;
 align-items: center;
 text-align: center;
-padding: 36px 28px;
+padding: 32px 26px;
 border-radius: var(--radius);
 border: 1px solid var(--border);
 background: var(--surface-2);
@@ -327,15 +353,21 @@ cursor: pointer;
 margin: 16px 0;
 }
 
+.flashcard.quiz-mode {
+min-height: 160px;
+cursor: default;
+padding: 24px;
+}
+
 .flashcard .term {
-font-size: 1.7rem;
+font-size: 1.65rem;
 font-weight: 700;
 max-width: 720px;
 margin-top: 12px;
 }
 
 .flashcard .sub {
-margin-top: 14px;
+margin-top: 12px;
 font-size: 0.92rem;
 color: var(--muted);
 }
@@ -344,7 +376,7 @@ color: var(--muted);
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
 gap: 12px;
-margin-top: 16px;
+margin-top: 14px;
 }
 
 .option-btn {
@@ -527,13 +559,17 @@ z-index: 60;
 <div class="split-layout">
 <div class="card" style="margin-bottom:0;">
 <div class="row-between">
-<div style="min-width:240px;flex:1;">
+<div style="min-width:220px;flex:1;">
 <label for="trainDeckSelect" style="font-size:0.85rem;color:var(--muted);">Набор для тренировки</label>
 <select id="trainDeckSelect"></select>
 </div>
+<div class="segmented" role="group" aria-label="Режим тренировки">
+<button id="modeFlipBtn" class="seg-btn active" type="button">Карточка</button>
+<button id="modeQuizBtn" class="seg-btn" type="button">Выбор ответа</button>
+</div>
 <div id="trainProgress" class="badge">0 / 0 освоено</div>
 </div>
-<p class="hint">Отвечай честно — от этого зависит твой прогресс.</p>
+<p id="trainModeHint" class="hint">Отвечай честно — от этого зависит твой прогресс.</p>
 
 <div id="flashcard" class="flashcard" role="button" tabindex="0">
 <div id="cardBadge" class="badge">Вопрос</div>
@@ -541,11 +577,17 @@ z-index: 60;
 <div id="cardHint" class="sub">Нажми на карточку, чтобы открыть ответ</div>
 </div>
 
-<div class="row-between">
+<div id="trainOptions" class="options" style="display:none;"></div>
+
+<div class="row-between" style="margin-top:14px;">
+<div class="row">
 <button id="flipBtn" class="btn" type="button">Перевернуть</button>
+<button id="reshuffleTrainBtn" class="btn" type="button" style="display:none;">Новые варианты</button>
+</div>
 <div class="row">
 <button id="markHardBtn" class="btn btn-warn" type="button" disabled>Не запомнил</button>
 <button id="markEasyBtn" class="btn btn-ok" type="button" disabled>Запомнил</button>
+<button id="nextTrainQuizBtn" class="btn btn-primary" type="button" style="display:none;" disabled>Следующая</button>
 </div>
 </div>
 </div>
@@ -743,28 +785,41 @@ geography: [
 "Монтевидео",
 "Кито",
 "Манагуа",
-"Сан-Хосе"
+"Сан-Хосе",
+"Лима",
+"Богота",
+"Каракас",
+"Буэнос-Айрес"
 ],
 history: [
 "Вестфальский мир 1648 года",
 "Великая хартия вольностей 1215 года",
 "Реформы Столыпина",
 "Эпоха Просвещения",
-"Континентальная блокада"
+"Континентальная блокада",
+"Тильзитский мир 1807 года",
+"Манифест 17 октября 1905 года",
+"Венский конгресс 1815 года"
 ],
 biology: [
 "Митохондрия",
 "Фотосинтез",
 "Осмос",
 "Рибосомный синтез белка",
-"Гомеостаз организма"
+"Гомеостаз организма",
+"Аппарат Гольджи",
+"Мейоз",
+"Фагоцитоз"
 ],
 cs: [
 "Бинарный поиск",
 "Хеш-таблица",
 "Рекурсивный обход дерева",
 "Нормализация баз данных",
-"Протокол TCP"
+"Протокол TCP",
+"Стек вызовов",
+"Алгоритм Дейкстры",
+"Индекс B-дерева"
 ]
 };
 
@@ -779,7 +834,9 @@ cards: [
 { id: "g1", front: "Столица Парагвая", back: "Асунсьон", streak: 0 },
 { id: "g2", front: "Столица Гондураса", back: "Тегусигальпа", streak: 0 },
 { id: "g3", front: "Столица Уругвая", back: "Монтевидео", streak: 0 },
-{ id: "g4", front: "Столица Эквадора", back: "Кито", streak: 0 }
+{ id: "g4", front: "Столица Эквадора", back: "Кито", streak: 0 },
+{ id: "g5", front: "Столица Перу", back: "Лима", streak: 0 },
+{ id: "g6", front: "Столица Колумбии", back: "Богота", streak: 0 }
 ]
 },
 {
@@ -789,7 +846,9 @@ topic: "history",
 cards: [
 { id: "h1", front: "Год принятия Великой хартии вольностей", back: "1215 год", streak: 0 },
 { id: "h2", front: "Итог Вестфальского мира 1648 года", back: "Завершение Тридцатилетней войны в Европе", streak: 0 },
-{ id: "h3", front: "Что такое репарации", back: "Материальное возмещение ущерба по международному праву", streak: 0 }
+{ id: "h3", front: "Что такое репарации", back: "Материальное возмещение ущерба по международному праву", streak: 0 },
+{ id: "h4", front: "Передел границ Европы после наполеоновских войн", back: "Венский конгресс 1815 года", streak: 0 },
+{ id: "h5", front: "Запрет торговли Великобритании с континентом при Наполеоне", back: "Континентальная блокада", streak: 0 }
 ]
 },
 {
@@ -799,7 +858,9 @@ topic: "biology",
 cards: [
 { id: "b1", front: "Органоид синтеза АТФ в эукариотах", back: "Митохондрия", streak: 0 },
 { id: "b2", front: "Процесс образования глюкозы на свету", back: "Фотосинтез", streak: 0 },
-{ id: "b3", front: "Диффузия растворителя через мембрану", back: "Осмос", streak: 0 }
+{ id: "b3", front: "Диффузия растворителя через мембрану", back: "Осмос", streak: 0 },
+{ id: "b4", front: "Деление с уменьшением числа хромосом вдвое", back: "Мейоз", streak: 0 },
+{ id: "b5", front: "Захват и переваривание твёрдых частиц клеткой", back: "Фагоцитоз", streak: 0 }
 ]
 },
 {
@@ -809,7 +870,9 @@ topic: "cs",
 cards: [
 { id: "c1", front: "Сложность бинарного поиска в отсортированном массиве", back: "O(log n)", streak: 0 },
 { id: "c2", front: "Структура для доступа по ключу за O(1) в среднем", back: "Хеш-таблица", streak: 0 },
-{ id: "c3", front: "Надёжная передача пакетов с контролем доставки", back: "Протокол TCP", streak: 0 }
+{ id: "c3", front: "Надёжная передача пакетов с контролем доставки", back: "Протокол TCP", streak: 0 },
+{ id: "c4", front: "Поиск кратчайшего пути в графе с неотрицательными весами", back: "Алгоритм Дейкстры", streak: 0 },
+{ id: "c5", front: "Приведение таблиц к устранению аномалий дублирования", back: "Нормализация баз данных", streak: 0 }
 ]
 }
 ],
@@ -821,6 +884,9 @@ let state = createSeedState();
 let currentTrainDeckId = null;
 let currentCardIndex = 0;
 let isFlipped = false;
+let trainMode = "flip"; // "flip" | "quiz"
+let trainQuizState = null; // { cardId, options, answered, isCorrect, selected }
+
 let examSession = null;
 let lastExamMistakes = [];
 
@@ -939,6 +1005,7 @@ btn.addEventListener("click", () => {
 currentTrainDeckId = btn.dataset.trainDeck;
 currentCardIndex = 0;
 isFlipped = false;
+trainQuizState = null;
 switchTab("train");
 });
 });
@@ -976,67 +1043,6 @@ if (state.decks.some((d) => d.id === prevEd)) edSel.value = prevEd;
 if (state.decks.some((d) => d.id === prevFilter)) filterSel.value = prevFilter;
 }
 
-function renderTrain() {
-syncDeckSelects();
-const deck = state.decks.find((d) => d.id === currentTrainDeckId) || state.decks[0];
-const side = $("trainSideSummary");
-
-if (!deck || deck.cards.length === 0) {
-$("trainProgress").textContent = "0 / 0 освоено";
-$("cardBadge").textContent = "Пусто";
-$("cardText").textContent = "В этом наборе пока нет карточек";
-$("cardHint").textContent = "Добавь карточку во вкладке «Редактор»";
-$("markHardBtn").disabled = true;
-$("markEasyBtn").disabled = true;
-side.innerHTML = `<p class="hint">Выбери другой набор или добавь карточки.</p>`;
-return;
-}
-
-if (currentCardIndex >= deck.cards.length) currentCardIndex = 0;
-const card = deck.cards[currentCardIndex];
-const mastered = deck.cards.filter((c) => c.streak >= 2).length;
-const pct = Math.round((mastered / deck.cards.length) * 100);
-
-$("trainProgress").textContent = `${mastered} / ${deck.cards.length} освоено`;
-$("cardBadge").textContent = isFlipped
-? `Ответ · серия ${card.streak}`
-: `Вопрос · серия ${card.streak}`;
-$("cardText").textContent = isFlipped ? card.back : card.front;
-$("cardHint").textContent = isFlipped
-? "Оцени ответ честно кнопками ниже"
-: "Нажми на карточку, чтобы открыть ответ";
-
-$("markHardBtn").disabled = !isFlipped;
-$("markEasyBtn").disabled = !isFlipped;
-
-side.innerHTML = `
-<div class="list-item"><span>Тема</span><strong>${TOPIC_LABELS[deck.topic] || deck.topic}</strong></div>
-<div class="list-item"><span>Карточка</span><strong>${currentCardIndex + 1} из ${deck.cards.length}</strong></div>
-<div class="list-item"><span>Освоено</span><strong>${mastered} (${pct}%)</strong></div>
-<div class="progress-track"><div class="progress-fill ${pct === 100 ? "done" : ""}" style="width:${pct}%"></div></div>
-<p class="hint">Два верных ответа подряд переводят карточку в статус «Освоено».</p>
-`;
-}
-
-function flipCard() {
-const deck = state.decks.find((d) => d.id === currentTrainDeckId);
-if (!deck || deck.cards.length === 0) return;
-isFlipped = !isFlipped;
-renderTrain();
-}
-
-function rateCard(known) {
-const deck = state.decks.find((d) => d.id === currentTrainDeckId);
-if (!deck || deck.cards.length === 0 || !isFlipped) return;
-const card = deck.cards[currentCardIndex];
-card.streak = known ? card.streak + 1 : 0;
-saveState();
-isFlipped = false;
-currentCardIndex = (currentCardIndex + 1) % deck.cards.length;
-renderTrain();
-showToast(known ? "Ответ засчитан" : "Серия сброшена, повторим");
-}
-
 function buildOptionsForQuestion(topic, answer) {
 const sameTopicAnswers = [];
 state.decks.forEach((d) => {
@@ -1051,6 +1057,145 @@ sameTopicAnswers.push(c.back);
 const bank = (DISTRACTOR_BANK[topic] || []).filter((x) => x !== answer);
 const distractors = shuffle([...new Set([...sameTopicAnswers, ...bank])]).slice(0, 3);
 return shuffle([answer, ...distractors]);
+}
+
+function ensureTrainQuizState(deck, card) {
+if (!trainQuizState || trainQuizState.cardId !== card.id) {
+trainQuizState = {
+cardId: card.id,
+options: buildOptionsForQuestion(deck.topic, card.back),
+answered: false,
+isCorrect: false,
+selected: null
+};
+}
+}
+
+function renderTrain() {
+syncDeckSelects();
+const deck = state.decks.find((d) => d.id === currentTrainDeckId) || state.decks[0];
+const side = $("trainSideSummary");
+const flashcard = $("flashcard");
+const optsEl = $("trainOptions");
+
+$("modeFlipBtn").classList.toggle("active", trainMode === "flip");
+$("modeQuizBtn").classList.toggle("active", trainMode === "quiz");
+
+if (!deck || deck.cards.length === 0) {
+$("trainProgress").textContent = "0 / 0 освоено";
+$("cardBadge").textContent = "Пусто";
+$("cardText").textContent = "В этом наборе пока нет карточек";
+$("cardHint").textContent = "Добавь карточку во вкладке «Редактор»";
+$("markHardBtn").disabled = true;
+$("markEasyBtn").disabled = true;
+$("nextTrainQuizBtn").disabled = true;
+optsEl.style.display = "none";
+side.innerHTML = `<p class="hint">Выбери другой набор или добавь карточки.</p>`;
+return;
+}
+
+if (currentCardIndex >= deck.cards.length) currentCardIndex = 0;
+const card = deck.cards[currentCardIndex];
+const mastered = deck.cards.filter((c) => c.streak >= 2).length;
+const pct = Math.round((mastered / deck.cards.length) * 100);
+
+$("trainProgress").textContent = `${mastered} / ${deck.cards.length} освоено`;
+
+if (trainMode === "flip") {
+flashcard.classList.remove("quiz-mode");
+optsEl.style.display = "none";
+$("flipBtn").style.display = "inline-block";
+$("reshuffleTrainBtn").style.display = "none";
+$("markHardBtn").style.display = "inline-block";
+$("markEasyBtn").style.display = "inline-block";
+$("nextTrainQuizBtn").style.display = "none";
+$("trainModeHint").textContent = "Отвечай честно — от этого зависит твой прогресс.";
+
+$("cardBadge").textContent = isFlipped
+? `Ответ · серия ${card.streak}`
+: `Вопрос · серия ${card.streak}`;
+$("cardText").textContent = isFlipped ? card.back : card.front;
+$("cardHint").textContent = isFlipped
+? "Оцени ответ честно кнопками ниже"
+: "Нажми на карточку, чтобы открыть ответ";
+
+$("markHardBtn").disabled = !isFlipped;
+$("markEasyBtn").disabled = !isFlipped;
+} else {
+flashcard.classList.add("quiz-mode");
+optsEl.style.display = "grid";
+$("flipBtn").style.display = "none";
+$("reshuffleTrainBtn").style.display = "inline-block";
+$("markHardBtn").style.display = "none";
+$("markEasyBtn").style.display = "none";
+$("nextTrainQuizBtn").style.display = "inline-block";
+$("trainModeHint").textContent = "Выбери один из четырёх вариантов в рамках темы набора.";
+
+ensureTrainQuizState(deck, card);
+$("cardBadge").textContent = `Выбор ответа · серия ${card.streak}`;
+$("cardText").textContent = card.front;
+$("cardHint").textContent = trainQuizState.answered
+? (trainQuizState.isCorrect
+? `Верно! Серия увеличена до ${card.streak}.`
+: `Неверно. Правильный ответ: ${card.back}. Серия сброшена.`)
+: "Отметь подходящий вариант ниже";
+
+optsEl.innerHTML = "";
+trainQuizState.options.forEach((opt) => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "option-btn";
+btn.textContent = opt;
+if (trainQuizState.answered) {
+if (opt === card.back) btn.classList.add("correct");
+else if (opt === trainQuizState.selected && !trainQuizState.isCorrect) btn.classList.add("wrong");
+btn.disabled = true;
+}
+btn.addEventListener("click", () => {
+if (trainQuizState.answered) return;
+const isCorrect = opt === card.back;
+card.streak = isCorrect ? card.streak + 1 : 0;
+trainQuizState.answered = true;
+trainQuizState.isCorrect = isCorrect;
+trainQuizState.selected = opt;
+saveState();
+renderTrain();
+showToast(isCorrect ? "Верно, серия выросла" : "Серия сброшена");
+});
+optsEl.appendChild(btn);
+});
+
+$("nextTrainQuizBtn").disabled = !trainQuizState.answered;
+}
+
+side.innerHTML = `
+<div class="list-item"><span>Тема</span><strong>${TOPIC_LABELS[deck.topic] || deck.topic}</strong></div>
+<div class="list-item"><span>Карточка</span><strong>${currentCardIndex + 1} из ${deck.cards.length}</strong></div>
+<div class="list-item"><span>Освоено</span><strong>${mastered} (${pct}%)</strong></div>
+<div class="progress-track"><div class="progress-fill ${pct === 100 ? "done" : ""}" style="width:${pct}%"></div></div>
+<p class="hint">Два верных ответа подряд переводят карточку в статус «Освоено».</p>
+`;
+}
+
+function flipCard() {
+if (trainMode !== "flip") return;
+const deck = state.decks.find((d) => d.id === currentTrainDeckId);
+if (!deck || deck.cards.length === 0) return;
+isFlipped = !isFlipped;
+renderTrain();
+}
+
+function rateCard(known) {
+const deck = state.decks.find((d) => d.id === currentTrainDeckId);
+if (!deck || deck.cards.length === 0 || !isFlipped) return;
+const card = deck.cards[currentCardIndex];
+card.streak = known ? card.streak + 1 : 0;
+saveState();
+isFlipped = false;
+trainQuizState = null;
+currentCardIndex = (currentCardIndex + 1) % deck.cards.length;
+renderTrain();
+showToast(known ? "Ответ засчитан" : "Серия сброшена, повторим");
 }
 
 function buildExamQuestions(topic) {
@@ -1396,6 +1541,7 @@ saveState();
 $("deckForm").reset();
 $("deckModal").classList.remove("open");
 currentTrainDeckId = newDeck.id;
+trainQuizState = null;
 renderAll();
 showToast("Набор создан");
 });
@@ -1404,6 +1550,34 @@ $("trainDeckSelect").addEventListener("change", (e) => {
 currentTrainDeckId = e.target.value;
 currentCardIndex = 0;
 isFlipped = false;
+trainQuizState = null;
+renderTrain();
+});
+
+$("modeFlipBtn").addEventListener("click", () => {
+trainMode = "flip";
+isFlipped = false;
+renderTrain();
+});
+
+$("modeQuizBtn").addEventListener("click", () => {
+trainMode = "quiz";
+isFlipped = false;
+trainQuizState = null;
+renderTrain();
+});
+
+$("reshuffleTrainBtn").addEventListener("click", () => {
+trainQuizState = null;
+renderTrain();
+showToast("Варианты обновлены");
+});
+
+$("nextTrainQuizBtn").addEventListener("click", () => {
+const deck = state.decks.find((d) => d.id === currentTrainDeckId);
+if (!deck || deck.cards.length === 0) return;
+trainQuizState = null;
+currentCardIndex = (currentCardIndex + 1) % deck.cards.length;
 renderTrain();
 });
 
@@ -1467,6 +1641,7 @@ state = createSeedState();
 currentTrainDeckId = state.decks[0].id;
 currentCardIndex = 0;
 isFlipped = false;
+trainQuizState = null;
 saveState();
 renderAll();
 showToast("Данные сброшены к исходным");
