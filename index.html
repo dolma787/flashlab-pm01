@@ -6,12 +6,12 @@
 <title>FlashLab — Офлайн-тренажёр</title>
 <style>
 :root {
---bg: #f6f7f9;
+--bg: #f4f6fa;
 --surface: #ffffff;
---surface-2: #eef1f5;
---text: #161b22;
---muted: #5b6575;
---border: #dce2ea;
+--surface-2: #eef2f7;
+--text: #141b24;
+--muted: #5a6678;
+--border: #d9e1ec;
 --accent: #2563eb;
 --accent-soft: rgba(37, 99, 235, 0.1);
 --ok: #15803d;
@@ -20,17 +20,17 @@
 --warn-soft: rgba(180, 83, 9, 0.12);
 --bad: #b91c1c;
 --bad-soft: rgba(185, 28, 28, 0.12);
---radius: 14px;
---shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+--radius: 16px;
+--shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme="dark"] {
---bg: #0f131a;
---surface: #171d28;
---surface-2: #1f2735;
---text: #e8edf5;
---muted: #98a4b8;
---border: #2b3546;
+--bg: #0c1017;
+--surface: #141b26;
+--surface-2: #1b2433;
+--text: #eaf0f8;
+--muted: #93a1b8;
+--border: #263245;
 --accent: #60a5fa;
 --accent-soft: rgba(96, 165, 250, 0.14);
 --ok: #4ade80;
@@ -39,7 +39,7 @@
 --warn-soft: rgba(251, 191, 36, 0.14);
 --bad: #f87171;
 --bad-soft: rgba(248, 113, 113, 0.14);
---shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+--shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
 }
 
 * { box-sizing: border-box; }
@@ -53,59 +53,59 @@ line-height: 1.5;
 }
 
 .app {
-max-width: 980px;
+max-width: 1320px;
 margin: 0 auto;
-padding: 20px 16px 56px;
+padding: 24px 28px 64px;
 }
 
 header {
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 12px;
-margin-bottom: 18px;
+gap: 16px;
+margin-bottom: 20px;
 }
 
 .brand {
 display: flex;
 align-items: center;
-gap: 12px;
+gap: 14px;
 }
 
 .logo {
-width: 42px;
-height: 42px;
-border-radius: 12px;
+width: 46px;
+height: 46px;
+border-radius: 13px;
 background: var(--accent);
 color: #fff;
 display: grid;
 place-items: center;
-font-weight: 700;
+font-weight: 800;
 letter-spacing: 0.02em;
 flex-shrink: 0;
 }
 
 .brand h1 {
 margin: 0;
-font-size: 1.15rem;
+font-size: 1.3rem;
 line-height: 1.2;
 }
 
 .brand p {
 margin: 2px 0 0;
-font-size: 0.85rem;
+font-size: 0.9rem;
 color: var(--muted);
 }
 
 .tabs {
 display: flex;
 flex-wrap: wrap;
-gap: 6px;
+gap: 8px;
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: var(--radius);
-padding: 6px;
-margin-bottom: 18px;
+padding: 7px;
+margin-bottom: 20px;
 box-shadow: var(--shadow);
 }
 
@@ -113,9 +113,9 @@ box-shadow: var(--shadow);
 border: 0;
 background: transparent;
 color: var(--muted);
-padding: 9px 14px;
-border-radius: 10px;
-font-size: 0.92rem;
+padding: 10px 18px;
+border-radius: 11px;
+font-size: 0.95rem;
 font-weight: 600;
 cursor: pointer;
 transition: background 0.15s ease, color 0.15s ease;
@@ -131,58 +131,94 @@ background: var(--accent);
 color: #fff;
 }
 
-.panel {
-display: none;
-}
-
-.panel.active {
-display: block;
-}
+.panel { display: none; }
+.panel.active { display: block; }
 
 .card {
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: var(--radius);
-padding: 18px;
+padding: 22px;
 box-shadow: var(--shadow);
-margin-bottom: 14px;
+margin-bottom: 16px;
 }
 
 .hint {
 margin: 6px 0 0;
-font-size: 0.9rem;
+font-size: 0.92rem;
 color: var(--muted);
-}
-
-.grid-2 {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-gap: 14px;
 }
 
 .stats-grid {
 display: grid;
-grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-gap: 12px;
-margin-bottom: 14px;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 16px;
+margin-bottom: 16px;
 }
 
 .stat {
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: var(--radius);
-padding: 14px;
+padding: 18px 20px;
+box-shadow: var(--shadow);
 }
 
 .stat .label {
-font-size: 0.82rem;
+font-size: 0.86rem;
 color: var(--muted);
 }
 
 .stat .value {
-font-size: 1.5rem;
-font-weight: 700;
-margin-top: 4px;
+font-size: 1.75rem;
+font-weight: 800;
+margin-top: 6px;
+}
+
+.decks-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 16px;
+}
+
+.deck-card {
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+margin-bottom: 0;
+}
+
+.progress-track {
+width: 100%;
+height: 8px;
+background: var(--surface-2);
+border-radius: 999px;
+overflow: hidden;
+margin: 12px 0 6px;
+}
+
+.progress-fill {
+height: 100%;
+background: var(--accent);
+border-radius: 999px;
+transition: width 0.25s ease;
+}
+
+.progress-fill.done {
+background: var(--ok);
+}
+
+.split-layout {
+display: grid;
+grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
+gap: 18px;
+align-items: start;
+}
+
+.grid-2 {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 14px;
 }
 
 .row {
@@ -214,7 +250,7 @@ padding: 10px 12px;
 }
 
 textarea {
-min-height: 84px;
+min-height: 92px;
 resize: vertical;
 }
 
@@ -222,7 +258,7 @@ resize: vertical;
 border: 1px solid var(--border);
 background: var(--surface-2);
 color: var(--text);
-padding: 9px 14px;
+padding: 10px 16px;
 border-radius: 10px;
 font-weight: 600;
 cursor: pointer;
@@ -263,9 +299,9 @@ color: var(--bad);
 
 .badge {
 display: inline-block;
-padding: 3px 9px;
+padding: 4px 10px;
 border-radius: 999px;
-font-size: 0.78rem;
+font-size: 0.8rem;
 font-weight: 600;
 background: var(--accent-soft);
 color: var(--accent);
@@ -276,48 +312,44 @@ background: var(--ok-soft);
 color: var(--ok);
 }
 
-.badge.bad {
-background: var(--bad-soft);
-color: var(--bad);
-}
-
 .flashcard {
-min-height: 210px;
+min-height: 280px;
 display: flex;
 flex-direction: column;
 justify-content: center;
 align-items: center;
 text-align: center;
-padding: 28px 20px;
+padding: 36px 28px;
 border-radius: var(--radius);
 border: 1px solid var(--border);
 background: var(--surface-2);
 cursor: pointer;
-margin: 14px 0;
+margin: 16px 0;
 }
 
 .flashcard .term {
-font-size: 1.45rem;
+font-size: 1.7rem;
 font-weight: 700;
-max-width: 640px;
+max-width: 720px;
+margin-top: 12px;
 }
 
 .flashcard .sub {
-margin-top: 10px;
-font-size: 0.9rem;
+margin-top: 14px;
+font-size: 0.92rem;
 color: var(--muted);
 }
 
 .options {
 display: grid;
-grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-gap: 10px;
-margin-top: 14px;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 12px;
+margin-top: 16px;
 }
 
 .option-btn {
 text-align: left;
-padding: 13px 14px;
+padding: 15px 16px;
 border-radius: 12px;
 border: 1px solid var(--border);
 background: var(--surface-2);
@@ -349,9 +381,7 @@ padding: 12px 0;
 border-bottom: 1px solid var(--border);
 }
 
-.list-item:last-child {
-border-bottom: 0;
-}
+.list-item:last-child { border-bottom: 0; }
 
 .mistake-card {
 padding: 12px 14px;
@@ -363,13 +393,13 @@ margin-bottom: 10px;
 
 .mistake-card .wrong-ans {
 color: var(--bad);
-font-size: 0.9rem;
+font-size: 0.92rem;
 margin-top: 4px;
 }
 
 .mistake-card .right-ans {
 color: var(--ok);
-font-size: 0.9rem;
+font-size: 0.92rem;
 margin-top: 2px;
 font-weight: 600;
 }
@@ -385,34 +415,22 @@ padding: 16px;
 z-index: 50;
 }
 
-.modal-backdrop.open {
-display: flex;
-}
+.modal-backdrop.open { display: flex; }
 
 .modal {
 width: 100%;
-max-width: 460px;
+max-width: 480px;
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: var(--radius);
-padding: 20px;
+padding: 22px;
 box-shadow: var(--shadow);
 }
 
-.test-pass {
-color: var(--ok);
-font-weight: 700;
-}
+.test-pass { color: var(--ok); font-weight: 700; }
+.test-fail { color: var(--bad); font-weight: 700; }
 
-.test-fail {
-color: var(--bad);
-font-weight: 700;
-}
-
-.field {
-margin-bottom: 12px;
-}
-
+.field { margin-bottom: 12px; }
 .field label {
 display: block;
 font-size: 0.85rem;
@@ -422,13 +440,13 @@ margin-bottom: 5px;
 
 .toast {
 position: fixed;
-right: 16px;
-bottom: 16px;
+right: 20px;
+bottom: 20px;
 background: var(--text);
 color: var(--bg);
-padding: 10px 14px;
+padding: 11px 16px;
 border-radius: 10px;
-font-size: 0.9rem;
+font-size: 0.92rem;
 opacity: 0;
 transform: translateY(8px);
 transition: opacity 0.2s ease, transform 0.2s ease;
@@ -436,9 +454,13 @@ pointer-events: none;
 z-index: 60;
 }
 
-.toast.show {
-opacity: 1;
-transform: translateY(0);
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 980px) {
+.app { padding: 16px 14px 48px; }
+.stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.split-layout { grid-template-columns: 1fr; }
+.decks-grid, .grid-2, .options { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -452,7 +474,10 @@ transform: translateY(0);
 <p>Офлайн-тренажёр</p>
 </div>
 </div>
+<div class="row">
+<button id="quickExamBtn" class="btn" type="button">Быстрый экзамен</button>
 <button id="themeToggle" class="btn" type="button">Тёмная тема</button>
+</div>
 </header>
 
 <nav class="tabs" aria-label="Разделы">
@@ -465,23 +490,44 @@ transform: translateY(0);
 
 <!-- Наборы -->
 <section id="tab-decks" class="panel active">
+<div class="stats-grid">
+<div class="stat">
+<div class="label">Всего карточек</div>
+<div id="dashTotalCards" class="value">0</div>
+</div>
+<div class="stat">
+<div class="label">Освоено (серия 2+)</div>
+<div id="dashMastered" class="value">0</div>
+</div>
+<div class="stat">
+<div class="label">Общий прогресс</div>
+<div id="dashProgressPct" class="value">0%</div>
+</div>
+<div class="stat">
+<div class="label">Сдано экзаменов</div>
+<div id="dashExams" class="value">0</div>
+</div>
+</div>
+
 <div class="card">
 <div class="row-between">
 <div>
-<h2 style="margin:0;font-size:1.1rem;">Предметные наборы</h2>
+<h2 style="margin:0;font-size:1.15rem;">Предметные наборы</h2>
 <p class="hint">Карточка считается освоенной после двух верных ответов подряд.</p>
 </div>
 <button id="openDeckModal" class="btn btn-primary" type="button">+ Новый набор</button>
 </div>
 </div>
-<div id="decksList" class="grid-2"></div>
+
+<div id="decksList" class="decks-grid"></div>
 </section>
 
 <!-- Тренировка -->
 <section id="tab-train" class="panel">
-<div class="card">
+<div class="split-layout">
+<div class="card" style="margin-bottom:0;">
 <div class="row-between">
-<div style="min-width:220px;flex:1;">
+<div style="min-width:240px;flex:1;">
 <label for="trainDeckSelect" style="font-size:0.85rem;color:var(--muted);">Набор для тренировки</label>
 <select id="trainDeckSelect"></select>
 </div>
@@ -503,25 +549,33 @@ transform: translateY(0);
 </div>
 </div>
 </div>
+
+<aside class="card" style="margin-bottom:0;">
+<h3 style="margin:0 0 8px;">О наборе</h3>
+<div id="trainSideSummary"></div>
+</aside>
+</div>
 </section>
 
 <!-- Экзамен -->
 <section id="tab-exam" class="panel">
+<div class="split-layout">
+<div>
 <div class="card">
 <div class="row-between">
-<div style="min-width:220px;flex:1;">
+<div style="min-width:240px;flex:1;">
 <label for="examTopicSelect" style="font-size:0.85rem;color:var(--muted);">Тема экзамена</label>
 <select id="examTopicSelect">
 <option value="ALL">Все темы</option>
+<option value="geography">География</option>
 <option value="history">История</option>
 <option value="biology">Биология</option>
-<option value="math">Математика</option>
 <option value="cs">Информатика</option>
 </select>
 </div>
 <button id="startExamBtn" class="btn btn-primary" type="button">Начать экзамен</button>
 </div>
-<p class="hint">Выбирай вариант без спешки: варианты подбираются строго в рамках темы вопроса.</p>
+<p class="hint">Варианты ответа подбираются строго в рамках темы вопроса.</p>
 </div>
 
 <div id="examBox" class="card" style="display:none;">
@@ -529,10 +583,10 @@ transform: translateY(0);
 <span id="examCounter" class="badge">Вопрос 1</span>
 <span id="examScore" class="hint">Верно: 0</span>
 </div>
-<h3 id="examQuestion" style="margin:14px 0 6px;"></h3>
+<h3 id="examQuestion" style="margin:16px 0 6px;font-size:1.25rem;"></h3>
 <p id="examTopicLabel" class="hint"></p>
 <div id="examOptions" class="options"></div>
-<div class="row-between" style="margin-top:16px;">
+<div class="row-between" style="margin-top:18px;">
 <span id="examFeedback" class="hint"></span>
 <button id="nextExamBtn" class="btn btn-primary" type="button" disabled>Далее</button>
 </div>
@@ -542,29 +596,35 @@ transform: translateY(0);
 <div class="row-between" style="margin-bottom:12px;">
 <div>
 <h3 style="margin:0;">Работа над ошибками</h3>
-<p class="hint">Разбери вопросы, в которых были неточности, и при желании пройди их заново.</p>
+<p class="hint">Разбери вопросы с неточностями и пройди их заново.</p>
 </div>
 <button id="retryMistakesBtn" class="btn btn-primary" type="button">Повторить ошибки</button>
 </div>
 <div id="examMistakesList"></div>
 </div>
+</div>
+
+<aside class="card">
+<h3 style="margin:0 0 8px;">Последние попытки</h3>
+<div id="examSideHistory"></div>
+</aside>
+</div>
 </section>
 
 <!-- Редактор -->
 <section id="tab-editor" class="panel">
+<div class="split-layout">
 <div class="card">
 <h2 style="margin:0 0 4px;font-size:1.1rem;">Добавить карточку</h2>
-<p class="hint">Формулируй вопрос коротко, а в ответе оставляй суть — так проще повторять.</p>
+<p class="hint">Формулируй вопрос коротко, а в ответе оставляй суть.</p>
 <form id="cardForm" style="margin-top:12px;">
-<div class="grid-2">
 <div class="field">
 <label for="editorDeckSelect">Набор</label>
 <select id="editorDeckSelect"></select>
 </div>
 <div class="field">
 <label for="editorFront">Вопрос / термин</label>
-<input id="editorFront" type="text" required placeholder="Например: Что такое инкапсуляция?" />
-</div>
+<input id="editorFront" type="text" required placeholder="Например: Столица Парагвая" />
 </div>
 <div class="field">
 <label for="editorBack">Ответ / определение</label>
@@ -577,9 +637,10 @@ transform: translateY(0);
 <div class="card">
 <div class="row-between">
 <h3 style="margin:0;">Карточки набора</h3>
-<select id="editorFilterSelect" style="max-width:240px;"></select>
+<select id="editorFilterSelect" style="max-width:220px;"></select>
 </div>
 <div id="editorList" style="margin-top:8px;"></div>
+</div>
 </div>
 </section>
 
@@ -604,20 +665,16 @@ transform: translateY(0);
 </div>
 </div>
 
+<div class="grid-2">
 <div class="card">
 <h3 style="margin:0 0 6px;">Резервное копирование и сброс</h3>
-<p class="hint">Хранится локально в браузере. Перед восстановлением из JSON покажем сводку файла.</p>
-<div class="row" style="margin-top:12px;">
+<p class="hint">Хранится локально в браузере. Перед восстановлением покажем сводку файла.</p>
+<div class="row" style="margin-top:14px;">
 <button id="exportJsonBtn" class="btn btn-primary" type="button">Экспорт JSON</button>
 <button id="importJsonBtn" class="btn" type="button">Импорт JSON</button>
 <input id="importFileInput" type="file" accept="application/json" style="display:none;" />
 <button id="resetDbBtn" class="btn btn-bad" type="button">Сбросить данные</button>
 </div>
-</div>
-
-<div class="card">
-<h3 style="margin:0 0 8px;">История экзаменов</h3>
-<div id="examHistoryList"></div>
 </div>
 
 <div class="card">
@@ -630,6 +687,12 @@ transform: translateY(0);
 </div>
 <div id="testResults" style="margin-top:12px;"></div>
 </div>
+</div>
+
+<div class="card">
+<h3 style="margin:0 0 8px;">История экзаменов</h3>
+<div id="examHistoryList"></div>
+</div>
 </section>
 </div>
 
@@ -640,14 +703,14 @@ transform: translateY(0);
 <form id="deckForm">
 <div class="field">
 <label for="deckTitleInput">Название</label>
-<input id="deckTitleInput" type="text" required placeholder="Например: Алгоритмы" />
+<input id="deckTitleInput" type="text" required placeholder="Например: Столицы Европы" />
 </div>
 <div class="field">
 <label for="deckTopicInput">Тема для экзамена</label>
 <select id="deckTopicInput">
+<option value="geography">География</option>
 <option value="history">История</option>
 <option value="biology">Биология</option>
-<option value="math">Математика</option>
 <option value="cs">Информатика</option>
 </select>
 </div>
@@ -663,17 +726,25 @@ transform: translateY(0);
 
 <script>
 (function () {
-const STORAGE_KEY = "flashlab_state_v1";
+const STORAGE_KEY = "flashlab_state_v2";
 const THEME_KEY = "flashlab_theme_v1";
 
 const TOPIC_LABELS = {
+geography: "География",
 history: "История",
 biology: "Биология",
-math: "Математика",
 cs: "Информатика"
 };
 
 const DISTRACTOR_BANK = {
+geography: [
+"Асунсьон",
+"Тегусигальпа",
+"Монтевидео",
+"Кито",
+"Манагуа",
+"Сан-Хосе"
+],
 history: [
 "Вестфальский мир 1648 года",
 "Великая хартия вольностей 1215 года",
@@ -683,30 +754,34 @@ history: [
 ],
 biology: [
 "Митохондрия",
-"Фотосинтез в хлоропластах",
-"Осмос через мембрану",
+"Фотосинтез",
+"Осмос",
 "Рибосомный синтез белка",
 "Гомеостаз организма"
-],
-math: [
-"Производная функции",
-"Теорема Пифагора",
-"Математическое ожидание",
-"Предел последовательности",
-"Определитель матрицы"
 ],
 cs: [
 "Бинарный поиск",
 "Хеш-таблица",
 "Рекурсивный обход дерева",
 "Нормализация баз данных",
-"Протокол TCP/IP"
+"Протокол TCP"
 ]
 };
 
 function createSeedState() {
 return {
 decks: [
+{
+id: "deck-geography",
+title: "География: страны и столицы",
+topic: "geography",
+cards: [
+{ id: "g1", front: "Столица Парагвая", back: "Асунсьон", streak: 0 },
+{ id: "g2", front: "Столица Гондураса", back: "Тегусигальпа", streak: 0 },
+{ id: "g3", front: "Столица Уругвая", back: "Монтевидео", streak: 0 },
+{ id: "g4", front: "Столица Эквадора", back: "Кито", streak: 0 }
+]
+},
 {
 id: "deck-history",
 title: "История: ключевые вехи",
@@ -728,16 +803,6 @@ cards: [
 ]
 },
 {
-id: "deck-math",
-title: "Математика: основы анализа",
-topic: "math",
-cards: [
-{ id: "m1", front: "Геометрический смысл производной", back: "Угловой коэффициент касательной к графику", streak: 0 },
-{ id: "m2", front: "Связь катетов и гипотенузы", back: "a² + b² = c²", streak: 0 },
-{ id: "m3", front: "Среднее взвешенное значений случайной величины", back: "Математическое ожидание", streak: 0 }
-]
-},
-{
 id: "deck-cs",
 title: "Информатика: структуры и сети",
 topic: "cs",
@@ -756,7 +821,6 @@ let state = createSeedState();
 let currentTrainDeckId = null;
 let currentCardIndex = 0;
 let isFlipped = false;
-
 let examSession = null;
 let lastExamMistakes = [];
 
@@ -797,9 +861,7 @@ function applyTheme(theme) {
 const next = theme === "dark" ? "dark" : "light";
 document.documentElement.setAttribute("data-theme", next);
 $("themeToggle").textContent = next === "dark" ? "Светлая тема" : "Тёмная тема";
-try {
-localStorage.setItem(THEME_KEY, next);
-} catch {}
+try { localStorage.setItem(THEME_KEY, next); } catch {}
 }
 
 function shuffle(arr) {
@@ -809,6 +871,14 @@ const j = Math.floor(Math.random() * (i + 1));
 [copy[i], copy[j]] = [copy[j], copy[i]];
 }
 return copy;
+}
+
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;");
 }
 
 function switchTab(tabName) {
@@ -822,24 +892,40 @@ if (tabName === "stats") renderStats();
 if (tabName === "editor") renderEditor();
 if (tabName === "train") renderTrain();
 if (tabName === "decks") renderDecks();
+if (tabName === "exam") renderExamSide();
 }
 
 function renderDecks() {
+const allCards = state.decks.flatMap((d) => d.cards);
+const totalMastered = allCards.filter((c) => c.streak >= 2).length;
+const pct = allCards.length ? Math.round((totalMastered / allCards.length) * 100) : 0;
+
+$("dashTotalCards").textContent = String(allCards.length);
+$("dashMastered").textContent = String(totalMastered);
+$("dashProgressPct").textContent = `${pct}%`;
+$("dashExams").textContent = String(state.examHistory.length);
+
 const container = $("decksList");
 container.innerHTML = "";
 state.decks.forEach((deck) => {
 const mastered = deck.cards.filter((c) => c.streak >= 2).length;
+const deckPct = deck.cards.length ? Math.round((mastered / deck.cards.length) * 100) : 0;
 const card = document.createElement("div");
-card.className = "card";
+card.className = "card deck-card";
 card.innerHTML = `
+<div>
 <div class="row-between">
 <span class="badge">${TOPIC_LABELS[deck.topic] || deck.topic}</span>
 <span class="badge ${mastered === deck.cards.length && deck.cards.length > 0 ? "ok" : ""}">
 ${mastered} / ${deck.cards.length} освоено
 </span>
 </div>
-<h3 style="margin:10px 0 6px;">${escapeHtml(deck.title)}</h3>
-<p class="hint">Карточек: ${deck.cards.length}</p>
+<h3 style="margin:12px 0 4px;font-size:1.15rem;">${escapeHtml(deck.title)}</h3>
+<p class="hint">Карточек: ${deck.cards.length} · Прогресс: ${deckPct}%</p>
+<div class="progress-track">
+<div class="progress-fill ${deckPct === 100 ? "done" : ""}" style="width:${deckPct}%"></div>
+</div>
+</div>
 <div class="row" style="margin-top:12px;">
 <button class="btn btn-primary" data-train-deck="${deck.id}" type="button">Тренировать</button>
 <button class="btn" data-edit-deck="${deck.id}" type="button">Карточки</button>
@@ -893,6 +979,8 @@ if (state.decks.some((d) => d.id === prevFilter)) filterSel.value = prevFilter;
 function renderTrain() {
 syncDeckSelects();
 const deck = state.decks.find((d) => d.id === currentTrainDeckId) || state.decks[0];
+const side = $("trainSideSummary");
+
 if (!deck || deck.cards.length === 0) {
 $("trainProgress").textContent = "0 / 0 освоено";
 $("cardBadge").textContent = "Пусто";
@@ -900,12 +988,14 @@ $("cardText").textContent = "В этом наборе пока нет карто
 $("cardHint").textContent = "Добавь карточку во вкладке «Редактор»";
 $("markHardBtn").disabled = true;
 $("markEasyBtn").disabled = true;
+side.innerHTML = `<p class="hint">Выбери другой набор или добавь карточки.</p>`;
 return;
 }
 
 if (currentCardIndex >= deck.cards.length) currentCardIndex = 0;
 const card = deck.cards[currentCardIndex];
 const mastered = deck.cards.filter((c) => c.streak >= 2).length;
+const pct = Math.round((mastered / deck.cards.length) * 100);
 
 $("trainProgress").textContent = `${mastered} / ${deck.cards.length} освоено`;
 $("cardBadge").textContent = isFlipped
@@ -918,6 +1008,14 @@ $("cardHint").textContent = isFlipped
 
 $("markHardBtn").disabled = !isFlipped;
 $("markEasyBtn").disabled = !isFlipped;
+
+side.innerHTML = `
+<div class="list-item"><span>Тема</span><strong>${TOPIC_LABELS[deck.topic] || deck.topic}</strong></div>
+<div class="list-item"><span>Карточка</span><strong>${currentCardIndex + 1} из ${deck.cards.length}</strong></div>
+<div class="list-item"><span>Освоено</span><strong>${mastered} (${pct}%)</strong></div>
+<div class="progress-track"><div class="progress-fill ${pct === 100 ? "done" : ""}" style="width:${pct}%"></div></div>
+<p class="hint">Два верных ответа подряд переводят карточку в статус «Освоено».</p>
+`;
 }
 
 function flipCard() {
@@ -975,6 +1073,28 @@ options: buildOptionsForQuestion(item.topic, item.answer)
 }));
 }
 
+function renderExamSide() {
+const el = $("examSideHistory");
+if (state.examHistory.length === 0) {
+el.innerHTML = `<p class="hint">Попыток пока не было. Запусти первый экзамен слева.</p>`;
+return;
+}
+el.innerHTML = state.examHistory
+.slice(0, 5)
+.map(
+(item) => `
+<div class="list-item">
+<div>
+<strong>${escapeHtml(item.topic)}</strong>
+<div class="hint">${escapeHtml(item.date)}</div>
+</div>
+<span class="badge ${item.pct >= 70 ? "ok" : ""}">${item.correct}/${item.total} (${item.pct}%)</span>
+</div>
+`
+)
+.join("");
+}
+
 function startExam(customQuestions, labelOverride) {
 const topic = $("examTopicSelect").value;
 const questions = Array.isArray(customQuestions) ? customQuestions : buildExamQuestions(topic);
@@ -985,7 +1105,6 @@ return;
 examSession = {
 topic,
 label: labelOverride || (topic === "ALL" ? "Все темы" : TOPIC_LABELS[topic]),
-isRetry: Array.isArray(customQuestions),
 questions,
 index: 0,
 correct: 0,
@@ -1038,6 +1157,7 @@ pct
 });
 state.examHistory = state.examHistory.slice(0, 20);
 saveState();
+renderExamSide();
 
 $("examCounter").textContent = "Итог";
 $("examScore").textContent = `Верно: ${correct} из ${questions.length}`;
@@ -1217,16 +1337,13 @@ const results = [];
 const assert = (name, cond) => results.push({ name, pass: Boolean(cond) });
 
 assert("Есть 4 базовых набора", state.decks.length >= 4);
-
+const geoExam = buildExamQuestions("geography");
+assert(
+"Экзамен по географии изолирован по теме",
+geoExam.length > 0 && geoExam.every((q) => q.options.includes(q.answer) && q.options.length >= 2)
+);
 const examAll = buildExamQuestions("ALL");
 assert("Экзамен «Все темы» формирует вопросы", examAll.length > 0);
-
-const mathExam = buildExamQuestions("math");
-assert(
-"Вопросы экзамена по математике имеют варианты из темы",
-mathExam.length > 0 && mathExam.every((q) => q.options.includes(q.answer) && q.options.length >= 2)
-);
-
 const seedCheck = createSeedState();
 assert("Сброс создаёт чистую структуру с сериями 0", seedCheck.decks[0].cards[0].streak === 0);
 
@@ -1238,25 +1355,23 @@ $("testResults").innerHTML = results
 .join("");
 }
 
-function escapeHtml(str) {
-return String(str)
-.replace(/&/g, "&amp;")
-.replace(/</g, "&lt;")
-.replace(/>/g, "&gt;")
-.replace(/"/g, "&quot;");
-}
-
 function renderAll() {
 syncDeckSelects();
 renderDecks();
 renderTrain();
 renderEditor();
 renderStats();
+renderExamSide();
 }
 
 function bindEvents() {
 document.querySelectorAll(".tab-btn").forEach((btn) => {
 btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+$("quickExamBtn").addEventListener("click", () => {
+switchTab("exam");
+startExam();
 });
 
 $("themeToggle").addEventListener("click", () => {
@@ -1275,12 +1390,7 @@ e.preventDefault();
 const title = $("deckTitleInput").value.trim();
 const topic = $("deckTopicInput").value;
 if (!title) return;
-const newDeck = {
-id: "deck-" + Date.now(),
-title,
-topic,
-cards: []
-};
+const newDeck = { id: "deck-" + Date.now(), title, topic, cards: [] };
 state.decks.push(newDeck);
 saveState();
 $("deckForm").reset();
@@ -1367,9 +1477,7 @@ $("runTestsBtn").addEventListener("click", runSelfTests);
 
 function init() {
 let savedTheme = "light";
-try {
-savedTheme = localStorage.getItem(THEME_KEY) || "light";
-} catch {}
+try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch {}
 applyTheme(savedTheme);
 state = loadState();
 bindEvents();
